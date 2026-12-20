@@ -61,6 +61,7 @@ export const SOCKET_EVENTS = {
   DRAW_CLEAR: 'draw:clear',
   DRAW_SYNC: 'draw:sync',
   VOTING_UPDATED: 'voting:updated',
+  AI_UPDATED: 'ai:updated',
   PING: 'system:ping',
   PONG: 'system:pong',
 } as const;

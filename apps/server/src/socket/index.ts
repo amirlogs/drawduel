@@ -86,6 +86,26 @@ export function createSocketServer(httpServer: HttpServer): TypedSocketServer {
   io.on('connection', (rawSocket) => {
     const socket = rawSocket as TypedSocket;
     const user = socket.data.user;
+    let drawWindowStart = Date.now();
+    let drawEventCount = 0;
+
+    function allowDrawEvent(): boolean {
+      const now = Date.now();
+      if (now - drawWindowStart >= 1000) {
+        drawWindowStart = now;
+        drawEventCount = 1;
+        return true;
+      }
+      drawEventCount += 1;
+      if (drawEventCount > 60) {
+        socket.emit(SOCKET_EVENTS.ROOM_ERROR, {
+          code: 'RATE_LIMIT_EXCEEDED',
+          message: 'Too many drawing events. Please slow down.',
+        });
+        return false;
+      }
+      return true;
+    }
 
     socket.on(SOCKET_EVENTS.PING, () => {
       socket.emit(SOCKET_EVENTS.PONG, {
@@ -135,6 +155,7 @@ export function createSocketServer(httpServer: HttpServer): TypedSocketServer {
     });
 
     socket.on(SOCKET_EVENTS.DRAW_STROKE, async (rawPayload) => {
+      if (!allowDrawEvent()) return;
       const parsed = DrawStrokePayloadSchema.safeParse(rawPayload);
       if (!parsed.success) {
         socket.emit(SOCKET_EVENTS.ROOM_ERROR, {

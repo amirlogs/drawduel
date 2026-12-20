@@ -1,6 +1,7 @@
 import type {
   CastVoteInput,
   LoginInput,
+  MatchHistoryEntry,
   MatchResultsSummary,
   PublicUser,
   RegisterInput,
@@ -155,4 +156,20 @@ export const roomApi = {
     }),
   getResults: (roomCode: string) =>
     apiRequest<{ results: MatchResultsSummary }>(`/api/rooms/${roomCode}/results`),
+  triggerAiJudge: (roomCode: string) =>
+    apiRequest<{
+      aiJob: {
+        status: 'IDLE' | 'RUNNING' | 'COMPLETED' | 'UNAVAILABLE';
+        modelName: string;
+        error: string | null;
+      };
+    }>(`/api/rooms/${roomCode}/ai-judge`, { method: 'POST' }),
+};
+
+export const matchesApi = {
+  getHistory: () =>
+    apiRequest<{
+      matches: MatchHistoryEntry[];
+      cache: { key: string; status: 'HIT' | 'MISS' | 'BYPASS'; ttlSeconds: number };
+    }>('/api/matches/history'),
 };

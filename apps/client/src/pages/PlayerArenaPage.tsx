@@ -19,6 +19,7 @@ interface PlayerArenaPageProps {
   opponentStrokes: StoredStroke[];
   socket: TypedSocket | null;
   connected: boolean;
+  aiRevision?: number;
   onAddLocalStroke: (stroke: StoredStroke) => void;
   onLocalUndo: () => void;
   onLocalRedo: () => void;
@@ -42,6 +43,7 @@ export function PlayerArenaPage({
   opponentStrokes,
   socket,
   connected,
+  aiRevision = 0,
   onAddLocalStroke,
   onLocalUndo,
   onLocalRedo,
@@ -139,7 +141,7 @@ export function PlayerArenaPage({
 
       {room.status === 'COMPLETED' ? (
         <div className="mx-auto w-full max-w-6xl p-4 sm:p-6">
-          <MatchResultsPanel room={room} onBackToLobby={onLeaveRoom} />
+          <MatchResultsPanel room={room} aiRevision={aiRevision} onBackToLobby={onLeaveRoom} />
         </div>
       ) : (
         <div className="grid flex-1 gap-4 p-4 lg:grid-cols-[1fr_300px]">

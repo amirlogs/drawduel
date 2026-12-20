@@ -235,6 +235,7 @@ vi.mock('../rooms/roomRepository.js', () => ({
     return vote;
   },
   getVotesByMatchId: async (matchId: string) => mockVotes.filter((v) => v.matchId === matchId),
+  getAiEvaluationsByMatchId: async () => [],
 }));
 
 import { createApp } from '../app.js';

@@ -6,6 +6,7 @@ import {
   UpdateDurationSchema,
   UploadReferenceImageSchema,
 } from '@drawduel/shared';
+import { triggerAiEvaluation } from '../ai/aiJudgeService.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { csrfProtection } from '../middleware/csrf.js';
 import { validateBody } from '../middleware/validate.js';
@@ -280,3 +281,19 @@ roomRouter.get('/:roomCode/results', requireAuth, async (req, res, next) => {
     next(error);
   }
 });
+
+roomRouter.post(
+  '/:roomCode/ai-judge',
+  requireAuth,
+  requireRole('HOST'),
+  csrfProtection,
+  async (req, res, next) => {
+    try {
+      const roomCode = parseRoomCodeParam(req.params.roomCode);
+      const aiJob = await triggerAiEvaluation(roomCode, req.user!.id);
+      res.status(202).json({ data: { aiJob } });
+    } catch (error) {
+      next(error);
+    }
+  },
+);

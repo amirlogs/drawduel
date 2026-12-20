@@ -70,7 +70,7 @@ export class CacheService {
 
       const cached = await this.client.get(key);
       if (cached !== null) {
-        console.info(`[CACHE HIT] key="${key}"`);
+        console.info(`CACHE HIT: ${key}`);
         return {
           value: JSON.parse(cached) as T,
           cacheStatus: 'HIT',
@@ -78,7 +78,7 @@ export class CacheService {
         };
       }
 
-      console.info(`[CACHE MISS] key="${key}" (ttl=${ttlSeconds}s)`);
+      console.info(`CACHE MISS: ${key} (ttl=${ttlSeconds}s)`);
       const freshValue = await fetcher();
       await this.client.set(key, JSON.stringify(freshValue), 'EX', ttlSeconds);
 
@@ -100,6 +100,7 @@ export class CacheService {
   }
 
   async invalidate(key: string): Promise<void> {
+    console.info(`CACHE INVALIDATE: ${key}`);
     await this.del(key);
   }
 }

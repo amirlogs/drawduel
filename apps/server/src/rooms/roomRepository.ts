@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq } from 'drizzle-orm';
 import type {
   MatchStatus,
   PlayerSlot,
@@ -8,7 +8,7 @@ import type {
   VotingStatus,
 } from '@drawduel/shared';
 import { db } from '../db/index.js';
-import { drawings, matchParticipants, matches, users, votes } from '../db/schema.js';
+import { aiEvaluations, drawings, matchParticipants, matches, users, votes } from '../db/schema.js';
 
 export type MatchRecord = typeof matches.$inferSelect;
 export type MatchParticipantRecord = typeof matchParticipants.$inferSelect;
@@ -219,4 +219,51 @@ export async function insertVote(
 
 export async function getVotesByMatchId(matchId: string): Promise<VoteRecord[]> {
   return db.select().from(votes).where(eq(votes.matchId, matchId));
+}
+
+export type AiEvaluationRecord = typeof aiEvaluations.$inferSelect;
+
+export async function upsertAiEvaluation(input: {
+  matchId: string;
+  userId: string;
+  playerSlot: PlayerSlot;
+  similarityScore: number;
+  completenessScore: number;
+  creativityScore: number;
+  overallScore: number;
+  explanation: string;
+  modelName: string;
+}): Promise<void> {
+  await db
+    .insert(aiEvaluations)
+    .values(input)
+    .onConflictDoUpdate({
+      target: [aiEvaluations.matchId, aiEvaluations.userId],
+      set: {
+        similarityScore: input.similarityScore,
+        completenessScore: input.completenessScore,
+        creativityScore: input.creativityScore,
+        overallScore: input.overallScore,
+        explanation: input.explanation,
+        modelName: input.modelName,
+        createdAt: new Date(),
+      },
+    });
+}
+
+export async function getAiEvaluationsByMatchId(matchId: string): Promise<AiEvaluationRecord[]> {
+  return db.select().from(aiEvaluations).where(eq(aiEvaluations.matchId, matchId));
+}
+
+export async function getCompletedMatchesHistory(limit = 10) {
+  return db
+    .select({
+      match: matches,
+      hostUsername: users.username,
+    })
+    .from(matches)
+    .innerJoin(users, eq(matches.hostId, users.id))
+    .where(eq(matches.status, 'COMPLETED'))
+    .orderBy(desc(matches.endedAt), desc(matches.createdAt))
+    .limit(limit);
 }

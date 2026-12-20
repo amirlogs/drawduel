@@ -2,9 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
   pull_request:
-    branches: [main]
 
 jobs:
   quality-and-build:
@@ -24,7 +22,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run linter
+      - name: Run ESLint
         run: npm run lint
 
       - name: Check formatting
@@ -33,10 +31,10 @@ jobs:
       - name: Run TypeScript typechecks
         run: npm run typecheck
 
-      - name: Run tests
+      - name: Run unit and integration tests
         run: npm run test
 
-      - name: Build packages and apps
+      - name: Build shared, backend, and frontend
         run: npm run build
 
   security-audit:

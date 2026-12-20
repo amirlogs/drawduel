@@ -6,10 +6,11 @@ import { DrawingCanvas } from './DrawingCanvas';
 
 interface MatchResultsPanelProps {
   room: RoomState;
+  aiRevision?: number;
   onBackToLobby: () => void;
 }
 
-export function MatchResultsPanel({ room, onBackToLobby }: MatchResultsPanelProps) {
+export function MatchResultsPanel({ room, aiRevision = 0, onBackToLobby }: MatchResultsPanelProps) {
   const { user } = useAuth();
   const [results, setResults] = useState<MatchResultsSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -26,7 +27,20 @@ export function MatchResultsPanel({ room, onBackToLobby }: MatchResultsPanelProp
 
   useEffect(() => {
     void loadResults();
-  }, [loadResults, room.votingStatus]);
+  }, [loadResults, room.votingStatus, aiRevision]);
+
+  async function handleRunAiJudge() {
+    setError(null);
+    setBusy(true);
+    try {
+      await roomApi.triggerAiJudge(room.roomCode);
+      await loadResults();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Failed to trigger AI Judge');
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function handleVote(votedForId: string, voteType: VoteType) {
     setError(null);
@@ -187,11 +201,73 @@ export function MatchResultsPanel({ room, onBackToLobby }: MatchResultsPanelProp
         })}
       </div>
 
-      {/* Future Phase Placeholder for AI Vision-Model Judging */}
-      <div className="rounded-xl border border-dashed border-slate-800 bg-[#121521]/60 p-4 text-xs text-slate-400">
-        <span className="font-semibold text-slate-300">AI Judge Panel (Planned): </span>
-        {results?.aiJudge.note ??
-          'Local AI vision-model judging will be integrated in a future phase.'}
+      {/* Local AI Vision Judge Section (Strictly Separate from Human Votes) */}
+      <div className="rounded-xl border border-slate-800 bg-[#121521] p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span className="inline-block rounded-full border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-0.5 text-[11px] font-medium text-cyan-300">
+              AI Vision Judge · {results?.aiJudge.modelName ?? 'Local Ollama'}
+            </span>
+            <h3 className="mt-2 text-lg font-semibold text-white">
+              Independent AI Evaluation (0–100)
+            </h3>
+            <p className="text-xs text-slate-400">
+              AI scores are advisory only and do not overwrite human voting results.
+            </p>
+          </div>
+
+          {isHost && (
+            <button
+              type="button"
+              disabled={busy || results?.aiJudge.status === 'RUNNING'}
+              onClick={() => void handleRunAiJudge()}
+              className="rounded-lg bg-cyan-700 px-4 py-2 text-xs font-semibold text-white hover:bg-cyan-600 disabled:opacity-50"
+            >
+              {results?.aiJudge.status === 'RUNNING' ? 'Evaluating...' : 'Run AI Judge'}
+            </button>
+          )}
+        </div>
+
+        {results?.aiJudge.status === 'UNAVAILABLE' && results.aiJudge.error && (
+          <div className="mt-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
+            {results.aiJudge.error}
+          </div>
+        )}
+
+        {(results?.aiJudge.playerA || results?.aiJudge.playerB) && (
+          <div className="mt-4 grid gap-4 lg:grid-cols-2">
+            {[
+              { label: 'PLAYER A', name: results.playerA?.username, ai: results.aiJudge.playerA },
+              { label: 'PLAYER B', name: results.playerB?.username, ai: results.aiJudge.playerB },
+            ].map((item) => (
+              <div
+                key={item.label}
+                className="rounded-lg border border-slate-800 bg-slate-950/70 p-4 text-xs"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-indigo-400">
+                    {item.label} {item.name ? `· ${item.name}` : ''}
+                  </span>
+                  <span className="font-mono text-base font-bold text-cyan-300">
+                    {item.ai ? `${item.ai.overallScore}/100` : '—'}
+                  </span>
+                </div>
+                {item.ai ? (
+                  <>
+                    <div className="mt-2 grid grid-cols-3 gap-2 text-slate-300">
+                      <div>Similarity: {item.ai.similarityScore}</div>
+                      <div>Completeness: {item.ai.completenessScore}</div>
+                      <div>Creativity: {item.ai.creativityScore}</div>
+                    </div>
+                    <p className="mt-2 text-slate-400">{item.ai.explanation}</p>
+                  </>
+                ) : (
+                  <p className="mt-2 text-slate-500">Not evaluated.</p>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

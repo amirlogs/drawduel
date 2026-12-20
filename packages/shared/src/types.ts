@@ -80,6 +80,27 @@ export interface PlayerVoteTally {
   score: number;
 }
 
+export interface AiEvaluationResult {
+  playerSlot: PlayerSlot;
+  similarityScore: number;
+  completenessScore: number;
+  creativityScore: number;
+  overallScore: number;
+  explanation: string;
+  modelName: string;
+  evaluatedAt: string;
+}
+
+export interface MatchHistoryEntry {
+  roomCode: string;
+  hostUsername: string;
+  duration: number;
+  endedAt: string | null;
+  playerAUsername: string | null;
+  playerBUsername: string | null;
+  winnerSlot: PlayerSlot | 'TIE' | null;
+}
+
 export interface MatchResultsSummary {
   roomCode: string;
   status: MatchStatus;
@@ -88,8 +109,11 @@ export interface MatchResultsSummary {
   playerB: (PlayerVoteTally & { strokes: StoredStroke[] }) | null;
   winnerSlot: PlayerSlot | 'TIE' | null;
   aiJudge: {
-    status: 'NOT_IMPLEMENTED';
-    note: string;
+    status: 'IDLE' | 'RUNNING' | 'COMPLETED' | 'UNAVAILABLE';
+    modelName: string | null;
+    error: string | null;
+    playerA: AiEvaluationResult | null;
+    playerB: AiEvaluationResult | null;
   };
 }
 
@@ -116,6 +140,10 @@ export interface ServerToClientEvents {
   [SOCKET_EVENTS.VOTING_UPDATED]: (payload: {
     roomCode: string;
     votingStatus: VotingStatus;
+  }) => void;
+  [SOCKET_EVENTS.AI_UPDATED]: (payload: {
+    roomCode: string;
+    status: 'IDLE' | 'RUNNING' | 'COMPLETED' | 'UNAVAILABLE';
   }) => void;
   [SOCKET_EVENTS.PONG]: (payload: { serverTime: string }) => void;
 }

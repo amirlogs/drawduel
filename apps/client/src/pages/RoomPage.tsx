@@ -20,6 +20,7 @@ export function RoomPage({ roomCode, onLeaveRoom }: RoomPageProps) {
   const [playerBStrokes, setPlayerBStrokes] = useState<StoredStroke[]>([]);
   const [playerBRedo, setPlayerBRedo] = useState<StoredStroke[]>([]);
   const [connected, setConnected] = useState(false);
+  const [aiRevision, setAiRevision] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const socketRef = useRef<TypedSocket | null>(null);
 
@@ -130,6 +131,12 @@ export function RoomPage({ roomCode, onLeaveRoom }: RoomPageProps) {
       }
     });
 
+    socket.on(SOCKET_EVENTS.AI_UPDATED, () => {
+      if (active) {
+        setAiRevision((prev) => prev + 1);
+      }
+    });
+
     socket.connect();
 
     return () => {
@@ -172,6 +179,7 @@ export function RoomPage({ roomCode, onLeaveRoom }: RoomPageProps) {
         remainingSeconds={remainingSeconds}
         playerAStrokes={playerAStrokes}
         playerBStrokes={playerBStrokes}
+        aiRevision={aiRevision}
         onRoomUpdated={setRoom}
         onLeaveRoom={onLeaveRoom}
       />
@@ -240,6 +248,7 @@ export function RoomPage({ roomCode, onLeaveRoom }: RoomPageProps) {
       opponentStrokes={opponentStrokes}
       socket={socketRef.current}
       connected={connected}
+      aiRevision={aiRevision}
       onAddLocalStroke={addLocalStroke}
       onLocalUndo={localUndo}
       onLocalRedo={localRedo}

@@ -11,6 +11,7 @@ interface HostDashboardPageProps {
   remainingSeconds: number;
   playerAStrokes: StoredStroke[];
   playerBStrokes: StoredStroke[];
+  aiRevision?: number;
   onRoomUpdated: (room: RoomState) => void;
   onLeaveRoom: () => void;
 }
@@ -26,6 +27,7 @@ export function HostDashboardPage({
   remainingSeconds,
   playerAStrokes,
   playerBStrokes,
+  aiRevision = 0,
   onRoomUpdated,
   onLeaveRoom,
 }: HostDashboardPageProps) {
@@ -300,7 +302,7 @@ export function HostDashboardPage({
         </section>
 
         {isCompletedPhase ? (
-          <MatchResultsPanel room={room} onBackToLobby={onLeaveRoom} />
+          <MatchResultsPanel room={room} aiRevision={aiRevision} onBackToLobby={onLeaveRoom} />
         ) : (
           /* Equal-width Side-by-Side Player Canvases */
           <section className="grid flex-1 gap-4 lg:grid-cols-2">

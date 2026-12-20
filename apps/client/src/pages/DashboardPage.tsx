@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from 'react';
-import { MATCH_TIMING, RoomCodeSchema } from '@drawduel/shared';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { MATCH_TIMING, RoomCodeSchema, type MatchHistoryEntry } from '@drawduel/shared';
 import { useAuth } from '../context/AuthContext';
-import { ApiError, roomApi } from '../lib/api';
+import { ApiError, matchesApi, roomApi } from '../lib/api';
 
 interface DashboardPageProps {
   onEnterRoom: (roomCode: string) => void;
@@ -14,6 +14,24 @@ export function DashboardPage({ onEnterRoom }: DashboardPageProps) {
   const [roomCodeInput, setRoomCodeInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [history, setHistory] = useState<MatchHistoryEntry[]>([]);
+  const [cacheInfo, setCacheInfo] = useState<{ status: string; ttlSeconds: number } | null>(null);
+
+  const loadHistory = useCallback(async () => {
+    try {
+      const data = await matchesApi.getHistory();
+      setHistory(data.matches);
+      setCacheInfo({ status: data.cache.status, ttlSeconds: data.cache.ttlSeconds });
+    } catch {
+      // Non-fatal in lobby
+    }
+  }, []);
+
+  useEffect(() => {
+    if (user) {
+      void loadHistory();
+    }
+  }, [user, loadHistory]);
 
   if (!user) {
     return null;
@@ -163,6 +181,52 @@ export function DashboardPage({ onEnterRoom }: DashboardPageProps) {
             </div>
           </form>
         )}
+
+        {/* Recent Match History (Redis Cached) */}
+        <section className="mt-8 border-t border-slate-800 pt-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-400">
+              Recent Completed Matches
+            </h2>
+            <div className="flex items-center gap-2 text-xs">
+              {cacheInfo && (
+                <span className="rounded border border-slate-700 bg-slate-950 px-2 py-0.5 font-mono text-slate-300">
+                  Cache: {cacheInfo.status} (TTL {cacheInfo.ttlSeconds}s)
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => void loadHistory()}
+                className="rounded border border-slate-700 bg-slate-900 px-2.5 py-1 text-slate-300 hover:bg-slate-800"
+              >
+                Refresh
+              </button>
+            </div>
+          </div>
+
+          {history.length === 0 ? (
+            <p className="mt-3 text-xs text-slate-500">No completed matches yet.</p>
+          ) : (
+            <ul className="mt-3 space-y-2 text-xs">
+              {history.map((m) => (
+                <li
+                  key={m.roomCode}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950/60 px-3.5 py-2.5"
+                >
+                  <div>
+                    <span className="font-mono font-semibold text-white">{m.roomCode}</span>
+                    <span className="ml-2 text-slate-400">
+                      {m.playerAUsername ?? 'Player A'} vs {m.playerBUsername ?? 'Player B'}
+                    </span>
+                  </div>
+                  <span className="font-medium text-indigo-300">
+                    {m.winnerSlot ? `Winner: ${m.winnerSlot}` : 'Completed'}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </div>
     </main>
   );

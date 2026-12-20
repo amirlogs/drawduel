@@ -5,6 +5,7 @@ import { authRouter } from './auth/authRoutes.js';
 import { env } from './config/env.js';
 import { UPLOAD_REFERENCES_DIR } from './rooms/imageStorage.js';
 import { roomRouter } from './rooms/roomRoutes.js';
+import { matchesRouter } from './routes/matches.js';
 import { protectedRouter } from './routes/protected.js';
 import { systemRouter } from './routes/system.js';
 import { errorHandler } from './utils/errors.js';
@@ -61,6 +62,7 @@ export function createApp(): Express {
   app.use('/api/auth', authRouter);
   app.use('/api/protected', protectedRouter);
   app.use('/api/rooms', roomRouter);
+  app.use('/api/matches', matchesRouter);
 
   app.use(errorHandler);
 

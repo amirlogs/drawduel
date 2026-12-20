@@ -15,6 +15,13 @@
       "when": 1798134113979,
       "tag": "0001_clammy_whistler",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798137944709,
+      "tag": "0002_harsh_piledriver",
+      "breakpoints": true
     }
   ]
 }

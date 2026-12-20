@@ -138,6 +138,31 @@ export const votes = pgTable(
   ],
 );
 
+export const aiEvaluations = pgTable(
+  'ai_evaluations',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    matchId: uuid('match_id')
+      .notNull()
+      .references(() => matches.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    playerSlot: playerSlotEnum('player_slot').notNull(),
+    similarityScore: integer('similarity_score').notNull(),
+    completenessScore: integer('completeness_score').notNull(),
+    creativityScore: integer('creativity_score').notNull(),
+    overallScore: integer('overall_score').notNull(),
+    explanation: text('explanation').notNull(),
+    modelName: varchar('model_name', { length: 128 }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex('ai_evaluations_match_user_idx').on(table.matchId, table.userId),
+    index('ai_evaluations_match_id_idx').on(table.matchId),
+  ],
+);
+
 export const usersRelations = relations(users, ({ many }) => ({
   sessions: many(sessions),
   hostedMatches: many(matches),
@@ -162,6 +187,7 @@ export const matchesRelations = relations(matches, ({ one, many }) => ({
   participants: many(matchParticipants),
   drawings: many(drawings),
   votes: many(votes),
+  aiEvaluations: many(aiEvaluations),
 }));
 
 export const matchParticipantsRelations = relations(matchParticipants, ({ one }) => ({

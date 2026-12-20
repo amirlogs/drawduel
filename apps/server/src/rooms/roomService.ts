@@ -1,12 +1,16 @@
 import {
   MATCH_TIMING,
   SOCKET_EVENTS,
+  type MatchHistoryEntry,
   type MatchResultsSummary,
   type PlayerSlot,
   type RoomPlayerInfo,
   type RoomState,
   type VoteType,
 } from '@drawduel/shared';
+import { getAiJobState } from '../ai/aiJudgeService.js';
+import { cacheService } from '../cache/cacheService.js';
+import { env } from '../config/env.js';
 import type { TypedSocketServer } from '../socket/index.js';
 import { AppError } from '../utils/errors.js';
 import { saveReferenceImage } from './imageStorage.js';
@@ -17,6 +21,8 @@ import {
   deleteMatchById,
   findMatchByCode,
   findVoteByVoter,
+  getAiEvaluationsByMatchId,
+  getCompletedMatchesHistory,
   getDrawingsByMatchId,
   getMatchParticipants,
   getVotesByMatchId,
@@ -28,10 +34,16 @@ import {
   type MatchWithHost,
 } from './roomRepository.js';
 
+export const MATCH_HISTORY_CACHE_KEY = 'match-history';
+
 let ioInstance: TypedSocketServer | null = null;
 
 export function setRoomSocketServer(io: TypedSocketServer): void {
   ioInstance = io;
+}
+
+export function getRoomSocketServer(): TypedSocketServer | null {
+  return ioInstance;
 }
 
 export function getRoomChannel(roomCode: string): string {
@@ -212,6 +224,7 @@ export async function closeRoom(roomCode: string, hostId: string): Promise<void>
 
   matchManager.cleanupRoom(matchWithHost.match.roomCode);
   await deleteMatchById(matchWithHost.match.id);
+  await cacheService.invalidate(MATCH_HISTORY_CACHE_KEY);
 
   ioInstance?.to(getRoomChannel(roomCode)).emit(SOCKET_EVENTS.ROOM_CLOSED, {
     roomCode: matchWithHost.match.roomCode,
@@ -291,6 +304,8 @@ async function finalizeMatchCompletion(roomCode: string): Promise<RoomState | nu
     roomCode: found.match.roomCode,
     status: 'COMPLETED',
   });
+
+  await cacheService.invalidate(MATCH_HISTORY_CACHE_KEY);
 
   return emitRoomState(found.match.roomCode);
 }
@@ -484,6 +499,7 @@ export async function submitVote(
   }
 
   await insertVote(match.id, voterId, votedForId, voteType);
+  await cacheService.invalidate(MATCH_HISTORY_CACHE_KEY);
 
   ioInstance?.to(getRoomChannel(roomCode)).emit(SOCKET_EVENTS.VOTING_UPDATED, {
     roomCode: match.roomCode,
@@ -506,9 +522,10 @@ export async function getMatchResults(
     throw new AppError(403, 'FORBIDDEN', 'You are not a member of this room');
   }
 
-  const [savedDrawings, matchVotes] = await Promise.all([
+  const [savedDrawings, matchVotes, aiRows] = await Promise.all([
     getDrawingsByMatchId(match.id),
     getVotesByMatchId(match.id),
+    getAiEvaluationsByMatchId(match.id),
   ]);
 
   const runtimeStrokes = matchManager.getAllStrokes(match.roomCode);
@@ -549,6 +566,26 @@ export async function getMatchResults(
     else winnerSlot = 'TIE';
   }
 
+  const mapAi = (slot: PlayerSlot) => {
+    const row = aiRows.find((r) => r.playerSlot === slot);
+    if (!row) return null;
+    return {
+      playerSlot: row.playerSlot,
+      similarityScore: row.similarityScore,
+      completenessScore: row.completenessScore,
+      creativityScore: row.creativityScore,
+      overallScore: row.overallScore,
+      explanation: row.explanation,
+      modelName: row.modelName,
+      evaluatedAt: row.createdAt.toISOString(),
+    };
+  };
+
+  const aiJob = getAiJobState(match.roomCode);
+  const aiA = mapAi('PLAYER_A');
+  const aiB = mapAi('PLAYER_B');
+  const aiStatus = aiA || aiB ? 'COMPLETED' : aiJob.status;
+
   return {
     roomCode: match.roomCode,
     status: match.status,
@@ -557,8 +594,55 @@ export async function getMatchResults(
     playerB,
     winnerSlot,
     aiJudge: {
-      status: 'NOT_IMPLEMENTED',
-      note: 'Local AI vision-model judging will be integrated in a future phase.',
+      status: aiStatus,
+      modelName: aiA?.modelName ?? aiB?.modelName ?? aiJob.modelName,
+      error: aiJob.error,
+      playerA: aiA,
+      playerB: aiB,
     },
   };
+}
+
+export async function getCachedMatchHistory(ttlSeconds?: number) {
+  return cacheService.getOrSet<MatchHistoryEntry[]>(
+    MATCH_HISTORY_CACHE_KEY,
+    async () => {
+      const completed = await getCompletedMatchesHistory(10);
+      const entries: MatchHistoryEntry[] = [];
+
+      for (const row of completed) {
+        const [participants, matchVotes] = await Promise.all([
+          getMatchParticipants(row.match.id),
+          getVotesByMatchId(row.match.id),
+        ]);
+        const pa = participants.find((p) => p.playerSlot === 'PLAYER_A') ?? null;
+        const pb = participants.find((p) => p.playerSlot === 'PLAYER_B') ?? null;
+
+        let winnerSlot: PlayerSlot | 'TIE' | null = null;
+        if (pa && pb) {
+          const scoreFor = (uid: string) =>
+            matchVotes.reduce((acc, v) => {
+              if (v.votedForId !== uid) return acc;
+              return acc + (v.voteType === 'UPVOTE' ? 1 : -1);
+            }, 0);
+          const sa = scoreFor(pa.userId);
+          const sb = scoreFor(pb.userId);
+          winnerSlot = sa > sb ? 'PLAYER_A' : sb > sa ? 'PLAYER_B' : 'TIE';
+        }
+
+        entries.push({
+          roomCode: row.match.roomCode,
+          hostUsername: row.hostUsername,
+          duration: row.match.duration,
+          endedAt: row.match.endedAt ? row.match.endedAt.toISOString() : null,
+          playerAUsername: pa?.username ?? null,
+          playerBUsername: pb?.username ?? null,
+          winnerSlot,
+        });
+      }
+
+      return entries;
+    },
+    ttlSeconds ?? env.CACHE_MATCH_HISTORY_TTL_SECONDS,
+  );
 }
