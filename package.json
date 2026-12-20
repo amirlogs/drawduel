@@ -1,0 +1,38 @@
+{
+  "name": "drawduel",
+  "version": "0.1.0",
+  "private": true,
+  "description": "DrawDuel - Real-time 1v1 multiplayer drawing competition platform",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:shared": "npm run dev -w @drawduel/shared",
+    "dev:server": "npm run dev -w @drawduel/server",
+    "dev:client": "npm run dev -w @drawduel/client",
+    "build": "npm run build -w @drawduel/shared && npm run build -w @drawduel/server && npm run build -w @drawduel/client",
+    "typecheck": "npm run typecheck -w @drawduel/shared && npm run typecheck -w @drawduel/server && npm run typecheck -w @drawduel/client",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "npm run test -w @drawduel/shared && npm run test -w @drawduel/server && npm run test -w @drawduel/client",
+    "db:generate": "npm run db:generate -w @drawduel/server",
+    "db:migrate": "npm run db:migrate -w @drawduel/server"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.18.0",
+    "eslint": "^9.18.0",
+    "eslint-config-prettier": "^10.0.1",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "eslint-plugin-react-refresh": "^0.4.18",
+    "globals": "^15.14.0",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.20.0"
+  },
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  }
+}
