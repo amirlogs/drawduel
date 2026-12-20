@@ -13,7 +13,14 @@ export const MATCH_STATUSES = {
   WAITING: 'WAITING',
   READY: 'READY',
   RUNNING: 'RUNNING',
+  PAUSED: 'PAUSED',
   COMPLETED: 'COMPLETED',
+} as const;
+
+export const VOTING_STATUSES = {
+  CLOSED: 'CLOSED',
+  OPEN: 'OPEN',
+  FINALIZED: 'FINALIZED',
 } as const;
 
 export const PLAYER_SLOTS = {
@@ -41,10 +48,19 @@ export const MATCH_TIMING = {
 } as const;
 
 export const SOCKET_EVENTS = {
-  MATCH_JOIN: 'match:join',
-  MATCH_STATE: 'match:state',
-  MATCH_ERROR: 'match:error',
+  ROOM_JOIN: 'room:join',
+  ROOM_STATE: 'room:state',
+  ROOM_ERROR: 'room:error',
+  ROOM_PLAYER_REMOVED: 'room:player_removed',
+  ROOM_CLOSED: 'room:closed',
+  MATCH_TIMER: 'match:timer',
+  MATCH_STATUS: 'match:status',
   DRAW_STROKE: 'draw:stroke',
+  DRAW_UNDO: 'draw:undo',
+  DRAW_REDO: 'draw:redo',
+  DRAW_CLEAR: 'draw:clear',
+  DRAW_SYNC: 'draw:sync',
+  VOTING_UPDATED: 'voting:updated',
   PING: 'system:ping',
   PONG: 'system:pong',
 } as const;

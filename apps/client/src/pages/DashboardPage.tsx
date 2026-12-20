@@ -1,9 +1,19 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
+import { MATCH_TIMING, RoomCodeSchema } from '@drawduel/shared';
 import { useAuth } from '../context/AuthContext';
+import { ApiError, roomApi } from '../lib/api';
 
-export function DashboardPage() {
+interface DashboardPageProps {
+  onEnterRoom: (roomCode: string) => void;
+}
+
+export function DashboardPage({ onEnterRoom }: DashboardPageProps) {
   const { user, logout } = useAuth();
   const [loggingOut, setLoggingOut] = useState(false);
+  const [duration, setDuration] = useState<number>(MATCH_TIMING.DEFAULT_DURATION_SECONDS);
+  const [roomCodeInput, setRoomCodeInput] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   if (!user) {
     return null;
@@ -18,18 +28,54 @@ export function DashboardPage() {
     }
   }
 
+  async function handleCreateRoom(event: FormEvent) {
+    event.preventDefault();
+    setError(null);
+    setBusy(true);
+    try {
+      const { room } = await roomApi.createRoom(duration);
+      onEnterRoom(room.roomCode);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Failed to create room');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleJoinRoom(event: FormEvent) {
+    event.preventDefault();
+    setError(null);
+    const parsed = RoomCodeSchema.safeParse(roomCodeInput);
+    if (!parsed.success) {
+      setError('Enter a valid 4-12 character alphanumeric room code');
+      return;
+    }
+
+    setBusy(true);
+    try {
+      const { room } = await roomApi.joinRoom(parsed.data);
+      onEnterRoom(room.roomCode);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Failed to join room');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <main className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center px-6 py-12">
       <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-8 shadow-xl">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-6">
           <div>
             <span className="inline-block rounded-full border border-indigo-500/40 bg-indigo-500/10 px-3 py-1 text-xs font-medium text-indigo-300">
-              Phase 1 — Authenticated Session
+              DrawDuel Lobby
             </span>
             <h1 className="mt-3 text-3xl font-bold tracking-tight text-white">
               Welcome, {user.username}
             </h1>
-            <p className="mt-1 text-sm text-slate-400">{user.email}</p>
+            <p className="mt-1 text-sm text-slate-400">
+              {user.email} · <span className="font-semibold text-violet-300">{user.role}</span>
+            </p>
           </div>
 
           <button
@@ -42,29 +88,81 @@ export function DashboardPage() {
           </button>
         </div>
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-5">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Account Role
-            </h2>
-            <p className="mt-2 text-lg font-semibold text-violet-300">{user.role}</p>
-            <p className="mt-1 text-sm text-slate-400">
-              {user.role === 'HOST'
-                ? 'Authorized for host match control endpoints.'
-                : 'Authorized for player competition endpoints.'}
-            </p>
+        {error && (
+          <div
+            role="alert"
+            className="mt-6 rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200"
+          >
+            {error}
           </div>
+        )}
 
-          <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-5">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Next Phase
-            </h2>
-            <p className="mt-2 text-lg font-semibold text-white">Awaiting Phase 2</p>
-            <p className="mt-1 text-sm text-slate-400">
-              Match rooms and real-time drawing interfaces will be added in Phase 2.
+        {user.role === 'HOST' ? (
+          <form onSubmit={handleCreateRoom} className="mt-6 space-y-4">
+            <h2 className="text-lg font-semibold text-white">Host a 1v1 Competition</h2>
+            <p className="text-sm text-slate-400">
+              Create a competition room, share the generated room code with Player A and Player B,
+              and upload a reference image.
             </p>
-          </div>
-        </div>
+            <div className="flex flex-wrap items-end gap-4">
+              <div>
+                <label htmlFor="room-duration" className="block text-xs font-medium text-slate-400">
+                  Round Duration (seconds)
+                </label>
+                <input
+                  id="room-duration"
+                  type="number"
+                  min={MATCH_TIMING.MIN_DURATION_SECONDS}
+                  max={MATCH_TIMING.MAX_DURATION_SECONDS}
+                  value={duration}
+                  onChange={(e) => setDuration(Number(e.target.value))}
+                  className="mt-1.5 w-36 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={busy}
+                className="rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:from-indigo-500 hover:to-violet-500 disabled:opacity-50"
+              >
+                {busy ? 'Creating Room...' : 'Create Competition Room'}
+              </button>
+            </div>
+          </form>
+        ) : (
+          <form onSubmit={handleJoinRoom} className="mt-6 space-y-4">
+            <h2 className="text-lg font-semibold text-white">Join a Competition Room</h2>
+            <p className="text-sm text-slate-400">
+              Enter the 6-character room code provided by the match host to claim Player A or Player
+              B.
+            </p>
+            <div className="flex flex-wrap items-end gap-4">
+              <div className="flex-1 min-w-[200px]">
+                <label
+                  htmlFor="join-room-code"
+                  className="block text-xs font-medium text-slate-400"
+                >
+                  Room Code
+                </label>
+                <input
+                  id="join-room-code"
+                  type="text"
+                  value={roomCodeInput}
+                  onChange={(e) => setRoomCodeInput(e.target.value.toUpperCase())}
+                  placeholder="e.g. DD8492"
+                  maxLength={12}
+                  className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 font-mono text-sm uppercase tracking-widest text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={busy}
+                className="rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:from-indigo-500 hover:to-violet-500 disabled:opacity-50"
+              >
+                {busy ? 'Joining...' : 'Join Room'}
+              </button>
+            </div>
+          </form>
+        )}
       </div>
     </main>
   );

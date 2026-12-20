@@ -1,0 +1,384 @@
+import { useState } from 'react';
+import {
+  SOCKET_EVENTS,
+  type PlayerSlot,
+  type RoomState,
+  type StoredStroke,
+  type StrokeTool,
+} from '@drawduel/shared';
+import { DrawingCanvas } from '../components/DrawingCanvas';
+import { MatchResultsPanel } from '../components/MatchResultsPanel';
+import { clientEnv } from '../config/env';
+import { useAuth } from '../context/AuthContext';
+import type { TypedSocket } from '../lib/socket';
+
+interface PlayerArenaPageProps {
+  room: RoomState;
+  remainingSeconds: number;
+  myStrokes: StoredStroke[];
+  opponentStrokes: StoredStroke[];
+  socket: TypedSocket | null;
+  connected: boolean;
+  onAddLocalStroke: (stroke: StoredStroke) => void;
+  onLocalUndo: () => void;
+  onLocalRedo: () => void;
+  onLocalClear: () => void;
+  onLeaveRoom: () => void;
+}
+
+const COLOR_SWATCHES = ['#111827', '#7c3aed', '#06b6d4', '#d97706', '#dc2626'] as const;
+const BRUSH_SIZES = [4, 8, 14, 22] as const;
+
+function formatTimer(totalSeconds: number): string {
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+export function PlayerArenaPage({
+  room,
+  remainingSeconds,
+  myStrokes,
+  opponentStrokes,
+  socket,
+  connected,
+  onAddLocalStroke,
+  onLocalUndo,
+  onLocalRedo,
+  onLocalClear,
+  onLeaveRoom,
+}: PlayerArenaPageProps) {
+  const { user } = useAuth();
+  const [tool, setTool] = useState<StrokeTool>('pencil');
+  const [color, setColor] = useState<string>('#111827');
+  const [brushSize, setBrushSize] = useState<number>(8);
+
+  const mySlot: PlayerSlot = room.playerA?.userId === user?.id ? 'PLAYER_A' : 'PLAYER_B';
+  const opponent = mySlot === 'PLAYER_A' ? room.playerB : room.playerA;
+  const canDraw = room.status === 'RUNNING';
+
+  function handleStrokeComplete(stroke: StoredStroke) {
+    if (!canDraw) return;
+    onAddLocalStroke(stroke);
+    socket?.emit(SOCKET_EVENTS.DRAW_STROKE, {
+      roomCode: room.roomCode,
+      ...stroke,
+    });
+  }
+
+  function handleUndo() {
+    if (!canDraw) return;
+    onLocalUndo();
+    socket?.emit(SOCKET_EVENTS.DRAW_UNDO, { roomCode: room.roomCode });
+  }
+
+  function handleRedo() {
+    if (!canDraw) return;
+    onLocalRedo();
+    socket?.emit(SOCKET_EVENTS.DRAW_REDO, { roomCode: room.roomCode });
+  }
+
+  function handleClear() {
+    if (!canDraw) return;
+    onLocalClear();
+    socket?.emit(SOCKET_EVENTS.DRAW_CLEAR, { roomCode: room.roomCode });
+  }
+
+  const referenceSrc = room.referenceImage
+    ? room.referenceImage.startsWith('http')
+      ? room.referenceImage
+      : `${clientEnv.apiUrl}${room.referenceImage}`
+    : null;
+
+  return (
+    <div className="flex min-h-screen flex-col bg-[#0b0d14] text-slate-100">
+      {/* Top Header Bar matching Stitch Player Design */}
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 bg-[#0f111a] px-4 py-2.5">
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={onLeaveRoom}
+            className="flex items-center gap-2 text-left hover:opacity-90"
+          >
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-xs font-bold text-white">
+              ✎
+            </span>
+            <span className="text-base font-bold tracking-tight text-white">DrawDuel</span>
+          </button>
+
+          <span className="rounded-md border border-slate-700/80 bg-slate-900 px-2.5 py-1 font-mono text-xs text-slate-300">
+            ROOM <strong className="text-white">{room.roomCode}</strong>
+          </span>
+
+          <div className="flex items-center gap-2 text-xs">
+            <span className="font-medium text-slate-200">{user?.username}</span>
+            <span className="rounded bg-indigo-600/30 px-2 py-0.5 font-semibold text-indigo-300">
+              {mySlot === 'PLAYER_A' ? 'PLAYER A' : 'PLAYER B'}
+            </span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/90 px-3 py-1.5 text-xs">
+            <span
+              className={`h-2 w-2 rounded-full ${
+                opponent?.connected ? 'bg-cyan-400' : 'bg-slate-500'
+              }`}
+            />
+            <span className="text-slate-300">
+              Opponent: {opponent ? opponent.username : 'Waiting...'}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-1.5 font-mono text-sm font-semibold text-white">
+            <span className="text-slate-400">⏱</span>
+            <span>{formatTimer(remainingSeconds)}</span>
+          </div>
+        </div>
+      </header>
+
+      {room.status === 'COMPLETED' ? (
+        <div className="mx-auto w-full max-w-6xl p-4 sm:p-6">
+          <MatchResultsPanel room={room} onBackToLobby={onLeaveRoom} />
+        </div>
+      ) : (
+        <div className="grid flex-1 gap-4 p-4 lg:grid-cols-[1fr_300px]">
+          {/* Left Primary Drawing Area */}
+          <div className="flex flex-col gap-3">
+            {/* Drawing Toolbar */}
+            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-[#121521] px-3.5 py-2">
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={!canDraw}
+                  onClick={() => setTool('pencil')}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                    tool === 'pencil'
+                      ? 'bg-indigo-600 text-white'
+                      : 'border border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800'
+                  } disabled:opacity-50`}
+                >
+                  ✎ Pencil
+                </button>
+                <button
+                  type="button"
+                  disabled={!canDraw}
+                  onClick={() => setTool('eraser')}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                    tool === 'eraser'
+                      ? 'bg-indigo-600 text-white'
+                      : 'border border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800'
+                  } disabled:opacity-50`}
+                >
+                  ⌫ Eraser
+                </button>
+              </div>
+
+              <div className="h-5 w-px bg-slate-800" />
+
+              {/* Colors */}
+              <div className="flex items-center gap-1.5">
+                <span className="mr-1 text-xs text-slate-400">Color</span>
+                {COLOR_SWATCHES.map((swatch) => (
+                  <button
+                    key={swatch}
+                    type="button"
+                    aria-label={`Color ${swatch}`}
+                    disabled={!canDraw}
+                    onClick={() => {
+                      setColor(swatch);
+                      setTool('pencil');
+                    }}
+                    style={{ backgroundColor: swatch }}
+                    className={`h-6 w-6 rounded-full border-2 transition ${
+                      color === swatch && tool === 'pencil'
+                        ? 'scale-110 border-white'
+                        : 'border-slate-700'
+                    }`}
+                  />
+                ))}
+                <input
+                  type="color"
+                  aria-label="Custom color"
+                  disabled={!canDraw}
+                  value={color}
+                  onChange={(e) => {
+                    setColor(e.target.value);
+                    setTool('pencil');
+                  }}
+                  className="h-6 w-6 cursor-pointer rounded-full border border-slate-700 bg-transparent p-0"
+                />
+              </div>
+
+              <div className="h-5 w-px bg-slate-800" />
+
+              {/* Brush Sizes */}
+              <div className="flex items-center gap-1.5">
+                <span className="mr-1 text-xs text-slate-400">Size</span>
+                {BRUSH_SIZES.map((size) => (
+                  <button
+                    key={size}
+                    type="button"
+                    aria-label={`Brush size ${size}`}
+                    disabled={!canDraw}
+                    onClick={() => setBrushSize(size)}
+                    className={`flex h-7 w-7 items-center justify-center rounded-md border transition ${
+                      brushSize === size
+                        ? 'border-indigo-400 bg-indigo-600/30'
+                        : 'border-slate-700 bg-slate-900 hover:bg-slate-800'
+                    }`}
+                  >
+                    <span
+                      className="rounded-full bg-slate-200"
+                      style={{
+                        width: `${Math.max(4, Math.min(14, size * 0.65))}px`,
+                        height: `${Math.max(4, Math.min(14, size * 0.65))}px`,
+                      }}
+                    />
+                  </button>
+                ))}
+              </div>
+
+              <div className="h-5 w-px bg-slate-800" />
+
+              {/* Undo / Redo / Clear */}
+              <div className="ml-auto flex items-center gap-1.5">
+                <button
+                  type="button"
+                  aria-label="Undo"
+                  disabled={!canDraw || myStrokes.length === 0}
+                  onClick={handleUndo}
+                  className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-40"
+                >
+                  ↶
+                </button>
+                <button
+                  type="button"
+                  aria-label="Redo"
+                  disabled={!canDraw}
+                  onClick={handleRedo}
+                  className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-40"
+                >
+                  ↷
+                </button>
+                <button
+                  type="button"
+                  disabled={!canDraw}
+                  onClick={handleClear}
+                  className="rounded-lg border border-rose-800/70 bg-rose-950/70 px-3 py-1.5 text-xs font-medium text-rose-200 hover:bg-rose-900/70 disabled:opacity-40"
+                >
+                  Clear
+                </button>
+              </div>
+            </div>
+
+            {/* White Drawing Canvas */}
+            <div className="relative flex-1 min-h-[460px] rounded-xl border border-slate-800 bg-white p-1 shadow-inner">
+              <div className="pointer-events-none absolute left-3 top-3 z-10 flex items-center gap-2 rounded-full bg-slate-900/85 px-3 py-1 text-xs font-medium text-slate-200">
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    room.status === 'RUNNING' && connected
+                      ? 'bg-cyan-400'
+                      : room.status === 'PAUSED'
+                        ? 'bg-amber-400'
+                        : 'bg-slate-400'
+                  }`}
+                />
+                <span>
+                  {room.status === 'RUNNING'
+                    ? 'Live Sync Active'
+                    : room.status === 'PAUSED'
+                      ? 'Match Paused — Canvas Locked'
+                      : room.status === 'READY'
+                        ? 'Ready — Waiting for Host to Start'
+                        : 'Waiting for Players'}
+                </span>
+              </div>
+
+              <DrawingCanvas
+                strokes={myStrokes}
+                interactive={canDraw}
+                tool={tool}
+                color={color}
+                brushSize={brushSize}
+                onStrokeComplete={handleStrokeComplete}
+              />
+            </div>
+          </div>
+
+          {/* Right Sidebar */}
+          <aside className="flex flex-col gap-4">
+            {/* Reference Image Card */}
+            <div className="rounded-xl border border-slate-800 bg-[#121521] p-3.5">
+              <div className="mb-2.5 flex items-center justify-between text-xs">
+                <span className="font-semibold uppercase tracking-wider text-slate-400">
+                  Reference Image
+                </span>
+                <span className="font-medium text-indigo-400">Recreate this</span>
+              </div>
+              <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-lg bg-white p-2">
+                {referenceSrc ? (
+                  <img
+                    src={referenceSrc}
+                    alt="Match reference"
+                    className="max-h-full max-w-full object-contain"
+                  />
+                ) : (
+                  <span className="text-center text-xs text-slate-500">
+                    Waiting for host to upload reference image
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* Competitor Live Preview Card */}
+            <div className="rounded-xl border border-slate-800 bg-[#121521] p-3.5">
+              <div className="mb-2.5 flex items-center justify-between text-xs">
+                <span className="font-medium text-white">
+                  {opponent ? opponent.username : 'Waiting for opponent'}
+                </span>
+                <span className="flex items-center gap-1.5 text-cyan-400">
+                  <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
+                  {opponent?.connected ? 'Live' : 'Offline'}
+                </span>
+              </div>
+              <div className="aspect-[4/3] overflow-hidden rounded-lg border border-slate-800 bg-white">
+                <DrawingCanvas strokes={opponentStrokes} interactive={false} />
+              </div>
+              <p className="mt-2 text-xs text-slate-400">
+                {mySlot === 'PLAYER_A' ? 'Player B' : 'Player A'} · {opponentStrokes.length} strokes
+              </p>
+            </div>
+
+            {/* Match Info Card */}
+            <div className="rounded-xl border border-slate-800 bg-[#121521] p-3.5 text-xs">
+              <h3 className="mb-2.5 font-semibold text-white">Match Info</h3>
+              <dl className="space-y-1.5">
+                <div className="flex justify-between">
+                  <dt className="text-slate-400">Host</dt>
+                  <dd className="font-medium text-slate-200">{room.hostUsername}</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-slate-400">Status</dt>
+                  <dd className="font-medium text-indigo-300">{room.status}</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-slate-400">Your Connection</dt>
+                  <dd className={connected ? 'text-emerald-400' : 'text-rose-400'}>
+                    {connected ? 'Connected' : 'Reconnecting...'}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-slate-400">Opponent Status</dt>
+                  <dd className={opponent?.connected ? 'text-cyan-400' : 'text-slate-500'}>
+                    {opponent ? (opponent.connected ? 'Active' : 'Disconnected') : 'Empty slot'}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </aside>
+        </div>
+      )}
+    </div>
+  );
+}

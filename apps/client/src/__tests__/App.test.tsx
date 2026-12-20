@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
 
-describe('App authentication flow', () => {
+describe('App authentication and lobby flow', () => {
   beforeEach(() => {
     window.history.pushState(null, '', '/');
     vi.restoreAllMocks();
@@ -28,7 +28,7 @@ describe('App authentication flow', () => {
     expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
   });
 
-  it('renders authenticated dashboard and supports logout', async () => {
+  it('renders player lobby with join room form and supports logout', async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
       if (url.endsWith('/api/auth/me')) {
@@ -73,6 +73,7 @@ describe('App authentication flow', () => {
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: 'Welcome, alice_draw' })).toBeInTheDocument();
     });
+    expect(screen.getByRole('button', { name: 'Join Room' })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
 

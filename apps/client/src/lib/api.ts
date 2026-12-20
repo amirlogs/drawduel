@@ -1,4 +1,11 @@
-import type { LoginInput, PublicUser, RegisterInput } from '@drawduel/shared';
+import type {
+  CastVoteInput,
+  LoginInput,
+  MatchResultsSummary,
+  PublicUser,
+  RegisterInput,
+  RoomState,
+} from '@drawduel/shared';
 import { clientEnv } from '../config/env';
 
 export class ApiError extends Error {
@@ -98,4 +105,54 @@ export const authApi = {
     apiRequest<{ message: string }>('/api/auth/logout', {
       method: 'POST',
     }),
+};
+
+export const roomApi = {
+  createRoom: (duration?: number) =>
+    apiRequest<{ room: RoomState }>('/api/rooms', {
+      method: 'POST',
+      body: JSON.stringify(duration ? { duration } : {}),
+    }),
+  getRoom: (roomCode: string) => apiRequest<{ room: RoomState }>(`/api/rooms/${roomCode}`),
+  joinRoom: (roomCode: string) =>
+    apiRequest<{ room: RoomState }>(`/api/rooms/${roomCode}/join`, {
+      method: 'POST',
+    }),
+  removePlayer: (roomCode: string, userId: string) =>
+    apiRequest<{ room: RoomState }>(`/api/rooms/${roomCode}/players/${userId}`, {
+      method: 'DELETE',
+    }),
+  closeRoom: (roomCode: string) =>
+    apiRequest<{ message: string }>(`/api/rooms/${roomCode}`, {
+      method: 'DELETE',
+    }),
+  uploadReferenceImage: (roomCode: string, dataUrl: string) =>
+    apiRequest<{ room: RoomState }>(`/api/rooms/${roomCode}/reference-image`, {
+      method: 'POST',
+      body: JSON.stringify({ dataUrl }),
+    }),
+  updateDuration: (roomCode: string, duration: number) =>
+    apiRequest<{ room: RoomState }>(`/api/rooms/${roomCode}/duration`, {
+      method: 'PATCH',
+      body: JSON.stringify({ duration }),
+    }),
+  startMatch: (roomCode: string) =>
+    apiRequest<{ room: RoomState }>(`/api/rooms/${roomCode}/start`, { method: 'POST' }),
+  pauseMatch: (roomCode: string) =>
+    apiRequest<{ room: RoomState }>(`/api/rooms/${roomCode}/pause`, { method: 'POST' }),
+  resumeMatch: (roomCode: string) =>
+    apiRequest<{ room: RoomState }>(`/api/rooms/${roomCode}/resume`, { method: 'POST' }),
+  endMatch: (roomCode: string) =>
+    apiRequest<{ room: RoomState }>(`/api/rooms/${roomCode}/end`, { method: 'POST' }),
+  openVoting: (roomCode: string) =>
+    apiRequest<{ room: RoomState }>(`/api/rooms/${roomCode}/voting/open`, { method: 'POST' }),
+  closeVoting: (roomCode: string) =>
+    apiRequest<{ room: RoomState }>(`/api/rooms/${roomCode}/voting/close`, { method: 'POST' }),
+  castVote: (roomCode: string, input: CastVoteInput) =>
+    apiRequest<{ results: MatchResultsSummary }>(`/api/rooms/${roomCode}/votes`, {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+  getResults: (roomCode: string) =>
+    apiRequest<{ results: MatchResultsSummary }>(`/api/rooms/${roomCode}/results`),
 };

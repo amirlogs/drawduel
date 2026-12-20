@@ -8,6 +8,13 @@
       "when": 1798133753776,
       "tag": "0000_misty_miracleman",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798134113979,
+      "tag": "0001_clammy_whistler",
+      "breakpoints": true
     }
   ]
 }

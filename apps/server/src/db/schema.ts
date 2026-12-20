@@ -14,7 +14,15 @@ import {
 
 export const userRoleEnum = pgEnum('user_role', ['HOST', 'PLAYER']);
 
-export const matchStatusEnum = pgEnum('match_status', ['WAITING', 'READY', 'RUNNING', 'COMPLETED']);
+export const matchStatusEnum = pgEnum('match_status', [
+  'WAITING',
+  'READY',
+  'RUNNING',
+  'PAUSED',
+  'COMPLETED',
+]);
+
+export const votingStatusEnum = pgEnum('voting_status', ['CLOSED', 'OPEN', 'FINALIZED']);
 
 export const playerSlotEnum = pgEnum('player_slot', ['PLAYER_A', 'PLAYER_B']);
 
@@ -55,6 +63,7 @@ export const matches = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     status: matchStatusEnum('status').notNull().default('WAITING'),
+    votingStatus: votingStatusEnum('voting_status').notNull().default('CLOSED'),
     referenceImage: text('reference_image'),
     duration: integer('duration').notNull().default(90),
     startedAt: timestamp('started_at', { withTimezone: true }),

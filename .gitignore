@@ -26,6 +26,9 @@ tmp/
 # Testing & coverage
 coverage/
 
+# Uploads
+apps/server/uploads/
+
 # IDE
 .vscode/
 .idea/

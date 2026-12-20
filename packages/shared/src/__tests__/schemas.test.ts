@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   DrawStrokePayloadSchema,
-  JoinMatchPayloadSchema,
+  JoinRoomSocketSchema,
   LoginSchema,
   RegisterSchema,
 } from '../schemas.js';
@@ -52,21 +52,20 @@ describe('shared schemas', () => {
     expect(result.success).toBe(true);
   });
 
-  it('validates a valid join match payload', () => {
-    const result = JoinMatchPayloadSchema.safeParse({
-      matchCode: 'DUEL01',
-      role: 'player_a',
-      displayName: 'Alice',
+  it('validates a valid join room socket payload', () => {
+    const result = JoinRoomSocketSchema.safeParse({
+      roomCode: 'dd8492',
     });
 
     expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.roomCode).toBe('DD8492');
+    }
   });
 
-  it('rejects lowercase or invalid match codes', () => {
-    const result = JoinMatchPayloadSchema.safeParse({
-      matchCode: 'duel-1',
-      role: 'host',
-      displayName: 'Host',
+  it('rejects invalid room codes', () => {
+    const result = JoinRoomSocketSchema.safeParse({
+      roomCode: 'duel-1!',
     });
 
     expect(result.success).toBe(false);
@@ -74,7 +73,9 @@ describe('shared schemas', () => {
 
   it('validates normalized stroke coordinates', () => {
     const result = DrawStrokePayloadSchema.safeParse({
-      matchCode: 'DUEL01',
+      roomCode: 'DD8492',
+      strokeId: 'stroke-1',
+      tool: 'pencil',
       color: '#112233',
       brushSize: 8,
       points: [

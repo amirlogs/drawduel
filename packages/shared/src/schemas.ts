@@ -1,12 +1,17 @@
 import { z } from 'zod';
+import { MATCH_TIMING } from './constants.js';
 
 export const UserRoleSchema = z.enum(['HOST', 'PLAYER']);
 
-export const MatchStatusSchema = z.enum(['WAITING', 'READY', 'RUNNING', 'COMPLETED']);
+export const MatchStatusSchema = z.enum(['WAITING', 'READY', 'RUNNING', 'PAUSED', 'COMPLETED']);
+
+export const VotingStatusSchema = z.enum(['CLOSED', 'OPEN', 'FINALIZED']);
 
 export const PlayerSlotSchema = z.enum(['PLAYER_A', 'PLAYER_B']);
 
 export const VoteTypeSchema = z.enum(['UPVOTE', 'DOWNVOTE']);
+
+export const StrokeToolSchema = z.enum(['pencil', 'eraser']);
 
 export const ParticipantRoleSchema = z.enum(['host', 'player_a', 'player_b']);
 
@@ -55,17 +60,44 @@ export const PublicUserSchema = z.object({
   updatedAt: z.string(),
 });
 
-export const MatchCodeSchema = z
+export const RoomCodeSchema = z
   .string()
   .trim()
+  .toUpperCase()
   .min(4)
   .max(12)
-  .regex(/^[A-Z0-9]+$/, 'Match code must be uppercase alphanumeric');
+  .regex(/^[A-Z0-9]+$/, 'Room code must be uppercase alphanumeric');
 
-export const JoinMatchPayloadSchema = z.object({
-  matchCode: MatchCodeSchema,
-  role: ParticipantRoleSchema,
-  displayName: z.string().trim().min(1).max(32),
+export const CreateRoomSchema = z.object({
+  duration: z
+    .number()
+    .int()
+    .min(MATCH_TIMING.MIN_DURATION_SECONDS)
+    .max(MATCH_TIMING.MAX_DURATION_SECONDS)
+    .optional(),
+});
+
+export const UpdateDurationSchema = z.object({
+  duration: z
+    .number()
+    .int()
+    .min(MATCH_TIMING.MIN_DURATION_SECONDS)
+    .max(MATCH_TIMING.MAX_DURATION_SECONDS),
+});
+
+export const UploadReferenceImageSchema = z.object({
+  dataUrl: z
+    .string()
+    .min(1)
+    .max(3_000_000, 'Image payload is too large')
+    .regex(
+      /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/,
+      'Reference image must be a valid PNG, JPEG, or WebP base64 data URL',
+    ),
+});
+
+export const JoinRoomSocketSchema = z.object({
+  roomCode: RoomCodeSchema,
 });
 
 export const StrokePointSchema = z.object({
@@ -74,27 +106,19 @@ export const StrokePointSchema = z.object({
 });
 
 export const DrawStrokePayloadSchema = z.object({
-  matchCode: MatchCodeSchema,
+  roomCode: RoomCodeSchema,
+  strokeId: z.string().min(1).max(64),
+  tool: StrokeToolSchema,
   color: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
   brushSize: z.number().min(1).max(64),
-  points: z.array(StrokePointSchema).min(1).max(500),
+  points: z.array(StrokePointSchema).min(1).max(1000),
 });
 
-export const MatchStateSchema = z.object({
-  matchCode: MatchCodeSchema,
-  phase: MatchPhaseSchema,
-  durationSeconds: z.number().int().positive(),
-  remainingSeconds: z.number().int().nonnegative(),
-  referenceImageUrl: z.string().url().nullable(),
-  participants: z.object({
-    hostConnected: z.boolean(),
-    playerA: z.object({
-      connected: z.boolean(),
-      displayName: z.string().nullable(),
-    }),
-    playerB: z.object({
-      connected: z.boolean(),
-      displayName: z.string().nullable(),
-    }),
-  }),
+export const DrawActionPayloadSchema = z.object({
+  roomCode: RoomCodeSchema,
+});
+
+export const CastVoteSchema = z.object({
+  votedForId: z.string().uuid(),
+  voteType: VoteTypeSchema,
 });
