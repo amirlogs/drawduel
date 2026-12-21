@@ -71,7 +71,7 @@ describe('App authentication and lobby flow', () => {
     render(<App />);
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: 'Welcome, alice_draw' })).toBeInTheDocument();
+      expect(screen.getByText('alice_draw')).toBeInTheDocument();
     });
     expect(screen.getByRole('button', { name: 'Join Room' })).toBeInTheDocument();
 

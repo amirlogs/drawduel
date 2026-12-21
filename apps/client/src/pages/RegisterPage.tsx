@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { RegisterSchema } from '@drawduel/shared';
+import { DoodleMascot, FloatingDoodles } from '../components/DoodleArt';
 import { useAuth } from '../context/AuthContext';
 import { ApiError } from '../lib/api';
 
@@ -50,20 +51,27 @@ export function RegisterPage({ onNavigateLogin, onSuccess }: RegisterPageProps) 
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-12">
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-8 shadow-xl">
+    <div className="relative flex min-h-screen items-center justify-center bg-[#FAF8F5] px-4 py-10 text-slate-900">
+      <FloatingDoodles />
+
+      <main className="relative z-10 w-full max-w-md rounded-3xl border-2 border-slate-900 bg-white p-8 shadow-[6px_6px_0px_#111827]">
         <div className="mb-6">
-          <span className="inline-block rounded-full border border-violet-500/40 bg-violet-500/10 px-3 py-1 text-xs font-medium text-violet-300">
-            DrawDuel
-          </span>
-          <h1 className="mt-4 text-2xl font-bold text-white">Create account</h1>
-          <p className="mt-1 text-sm text-slate-400">Register as a DrawDuel competitor.</p>
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-slate-900 bg-white shadow-[2px_2px_0px_#8b5cf6]">
+              <DoodleMascot className="h-7 w-7" />
+            </div>
+            <span className="rounded-full border border-slate-900 bg-violet-200 px-3 py-0.5 text-xs font-bold text-slate-900">
+              DrawDuel
+            </span>
+          </div>
+          <h1 className="mt-4 text-2xl font-bold text-slate-900">Create account</h1>
+          <p className="mt-1 text-sm text-slate-600">Register as a DrawDuel competitor.</p>
         </div>
 
         {error && (
           <div
             role="alert"
-            className="mb-4 rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200"
+            className="mb-4 rounded-xl border-2 border-rose-500 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800"
           >
             {error}
           </div>
@@ -71,7 +79,7 @@ export function RegisterPage({ onNavigateLogin, onSuccess }: RegisterPageProps) 
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="reg-username" className="block text-sm font-medium text-slate-300">
+            <label htmlFor="reg-username" className="block text-sm font-semibold text-slate-800">
               Username
             </label>
             <input
@@ -81,13 +89,13 @@ export function RegisterPage({ onNavigateLogin, onSuccess }: RegisterPageProps) 
               required
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border-2 border-slate-900 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none"
               placeholder="sketch_master"
             />
           </div>
 
           <div>
-            <label htmlFor="reg-email" className="block text-sm font-medium text-slate-300">
+            <label htmlFor="reg-email" className="block text-sm font-semibold text-slate-800">
               Email
             </label>
             <input
@@ -97,13 +105,13 @@ export function RegisterPage({ onNavigateLogin, onSuccess }: RegisterPageProps) 
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border-2 border-slate-900 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none"
               placeholder="player@drawduel.local"
             />
           </div>
 
           <div>
-            <label htmlFor="reg-password" className="block text-sm font-medium text-slate-300">
+            <label htmlFor="reg-password" className="block text-sm font-semibold text-slate-800">
               Password
             </label>
             <input
@@ -113,13 +121,13 @@ export function RegisterPage({ onNavigateLogin, onSuccess }: RegisterPageProps) 
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border-2 border-slate-900 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none"
               placeholder="At least 8 characters"
             />
           </div>
 
           <div>
-            <label htmlFor="reg-confirm" className="block text-sm font-medium text-slate-300">
+            <label htmlFor="reg-confirm" className="block text-sm font-semibold text-slate-800">
               Confirm Password
             </label>
             <input
@@ -129,7 +137,7 @@ export function RegisterPage({ onNavigateLogin, onSuccess }: RegisterPageProps) 
               required
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border-2 border-slate-900 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none"
               placeholder="Repeat password"
             />
           </div>
@@ -137,23 +145,23 @@ export function RegisterPage({ onNavigateLogin, onSuccess }: RegisterPageProps) 
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:from-indigo-500 hover:to-violet-500 disabled:opacity-50"
+            className="w-full rounded-xl border-2 border-slate-900 bg-[#FF6B4A] px-4 py-2.5 text-sm font-bold text-slate-950 shadow-[3px_3px_0px_#111827] transition hover:bg-[#f65a38] disabled:opacity-50"
           >
             {submitting ? 'Creating account...' : 'Create account'}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-slate-400">
+        <p className="mt-6 text-center text-sm text-slate-600">
           Already have an account?{' '}
           <button
             type="button"
             onClick={onNavigateLogin}
-            className="font-medium text-indigo-400 hover:text-indigo-300"
+            className="font-semibold text-violet-700 hover:underline"
           >
             Sign in
           </button>
         </p>
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }

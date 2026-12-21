@@ -87,14 +87,14 @@ export function MatchResultsPanel({ room, aiRevision = 0, onBackToLobby }: Match
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-800 bg-[#121521] p-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border-2 border-slate-900 bg-white p-5 shadow-[4px_4px_0px_#111827]">
         <div className="flex items-center gap-4">
           <DoodleTrophy className="h-12 w-12 shrink-0" />
           <div>
-            <span className="inline-block rounded-full border border-violet-500/40 bg-violet-500/10 px-3 py-1 text-xs font-medium text-violet-300">
+            <span className="inline-block rounded-full border border-slate-900 bg-violet-100 px-3 py-0.5 text-xs font-bold text-violet-900">
               Match Completed · Voting {results?.votingStatus ?? room.votingStatus}
             </span>
-            <h2 className="mt-2 text-2xl font-bold text-white">{winnerLabel}</h2>
+            <h2 className="mt-2 text-2xl font-bold text-slate-900">{winnerLabel}</h2>
           </div>
         </div>
 
@@ -104,7 +104,7 @@ export function MatchResultsPanel({ room, aiRevision = 0, onBackToLobby }: Match
               type="button"
               disabled={busy}
               onClick={() => void handleToggleVoting(true)}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
+              className="rounded-xl border-2 border-slate-900 bg-lime-300 px-4 py-2 text-xs font-bold text-slate-900 shadow-[2px_2px_0px_#111827] hover:bg-lime-200 disabled:opacity-50"
             >
               Open Voting
             </button>
@@ -114,7 +114,7 @@ export function MatchResultsPanel({ room, aiRevision = 0, onBackToLobby }: Match
               type="button"
               disabled={busy}
               onClick={() => void handleToggleVoting(false)}
-              className="rounded-lg bg-rose-700 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-600 disabled:opacity-50"
+              className="rounded-xl border-2 border-slate-900 bg-[#FF6B4A] px-4 py-2 text-xs font-bold text-slate-950 shadow-[2px_2px_0px_#111827] hover:bg-[#f65a38] disabled:opacity-50"
             >
               Close Voting
             </button>
@@ -122,7 +122,7 @@ export function MatchResultsPanel({ room, aiRevision = 0, onBackToLobby }: Match
           <button
             type="button"
             onClick={onBackToLobby}
-            className="rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800"
+            className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
           >
             Back to Lobby
           </button>
@@ -132,7 +132,7 @@ export function MatchResultsPanel({ room, aiRevision = 0, onBackToLobby }: Match
       {error && (
         <div
           role="alert"
-          className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200"
+          className="rounded-xl border-2 border-rose-500 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800"
         >
           {error}
         </div>
@@ -145,7 +145,7 @@ export function MatchResultsPanel({ room, aiRevision = 0, onBackToLobby }: Match
             return (
               <div
                 key={slotLabel}
-                className="rounded-xl border border-slate-800 bg-[#121521] p-5 text-sm text-slate-400"
+                className="rounded-2xl border-2 border-slate-900 bg-white p-5 text-sm text-slate-500"
               >
                 {slotLabel} did not participate.
               </div>
@@ -158,27 +158,27 @@ export function MatchResultsPanel({ room, aiRevision = 0, onBackToLobby }: Match
           return (
             <div
               key={player.userId}
-              className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-[#121521] p-4"
+              className="flex flex-col gap-3 rounded-2xl border-2 border-slate-900 bg-white p-4 shadow-[4px_4px_0px_#111827]"
             >
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-xs font-semibold text-indigo-400">{slotLabel}</span>
-                  <h3 className="text-lg font-semibold text-white">{player.username}</h3>
+                  <span className="text-xs font-bold text-violet-700">{slotLabel}</span>
+                  <h3 className="text-lg font-bold text-slate-900">{player.username}</h3>
                 </div>
                 <div className="text-right">
-                  <div className="text-xs text-slate-400">Final Score</div>
-                  <div className="font-mono text-xl font-bold text-white">{player.score}</div>
+                  <div className="text-xs text-slate-500">Final Score</div>
+                  <div className="font-mono text-xl font-bold text-slate-900">{player.score}</div>
                 </div>
               </div>
 
-              <div className="aspect-[4/3] overflow-hidden rounded-xl border border-slate-800 bg-white">
+              <div className="aspect-[4/3] overflow-hidden rounded-xl border-2 border-slate-900 bg-white">
                 <DrawingCanvas strokes={player.strokes} interactive={false} />
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <div className="flex items-center gap-4 text-xs text-slate-300">
-                  <span className="text-emerald-400">▲ {player.upvotes} Upvotes</span>
-                  <span className="text-rose-400">▼ {player.downvotes} Downvotes</span>
+                <div className="flex items-center gap-4 text-xs font-semibold text-slate-700">
+                  <span className="text-emerald-700">▲ {player.upvotes} Upvotes</span>
+                  <span className="text-rose-700">▼ {player.downvotes} Downvotes</span>
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -186,7 +186,7 @@ export function MatchResultsPanel({ room, aiRevision = 0, onBackToLobby }: Match
                     type="button"
                     disabled={!canVote}
                     onClick={() => void handleVote(player.userId, 'UPVOTE')}
-                    className="rounded-lg border border-emerald-700/60 bg-emerald-950/60 px-3 py-1.5 text-xs font-medium text-emerald-200 hover:bg-emerald-900/70 disabled:opacity-40"
+                    className="rounded-xl border-2 border-slate-900 bg-lime-300 px-3 py-1.5 text-xs font-bold text-slate-900 hover:bg-lime-200 disabled:opacity-40"
                   >
                     ▲ Upvote
                   </button>
@@ -194,7 +194,7 @@ export function MatchResultsPanel({ room, aiRevision = 0, onBackToLobby }: Match
                     type="button"
                     disabled={!canVote}
                     onClick={() => void handleVote(player.userId, 'DOWNVOTE')}
-                    className="rounded-lg border border-rose-700/60 bg-rose-950/60 px-3 py-1.5 text-xs font-medium text-rose-200 hover:bg-rose-900/70 disabled:opacity-40"
+                    className="rounded-xl border-2 border-slate-900 bg-rose-200 px-3 py-1.5 text-xs font-bold text-slate-900 hover:bg-rose-100 disabled:opacity-40"
                   >
                     ▼ Downvote
                   </button>
@@ -205,17 +205,17 @@ export function MatchResultsPanel({ room, aiRevision = 0, onBackToLobby }: Match
         })}
       </div>
 
-      {/* Local AI Vision Judge Section (Strictly Separate from Human Votes) */}
-      <div className="rounded-xl border border-slate-800 bg-[#121521] p-5">
+      {/* AI Vision Judge Section (Strictly Separate from Human Votes) */}
+      <div className="rounded-2xl border-2 border-slate-900 bg-white p-5 shadow-[4px_4px_0px_#111827]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <span className="inline-block rounded-full border border-amber-300/40 bg-amber-300/10 px-2.5 py-0.5 text-[11px] font-medium text-amber-200">
+            <span className="inline-block rounded-full border border-slate-900 bg-amber-300 px-2.5 py-0.5 text-[11px] font-bold text-slate-900">
               AI Vision Judge · {results?.aiJudge.modelName ?? 'Local Ollama'}
             </span>
-            <h3 className="mt-2 text-lg font-semibold text-white">
+            <h3 className="mt-2 text-lg font-bold text-slate-900">
               Independent AI Evaluation (0–100)
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600">
               AI scores are advisory only and do not overwrite human voting results.
             </p>
           </div>
@@ -225,7 +225,7 @@ export function MatchResultsPanel({ room, aiRevision = 0, onBackToLobby }: Match
               type="button"
               disabled={busy || results?.aiJudge.status === 'RUNNING'}
               onClick={() => void handleRunAiJudge()}
-              className="rounded-lg bg-violet-600 px-4 py-2 text-xs font-semibold text-white hover:bg-violet-500 disabled:opacity-50"
+              className="rounded-xl border-2 border-slate-900 bg-violet-200 px-4 py-2 text-xs font-bold text-slate-900 shadow-[2px_2px_0px_#111827] hover:bg-violet-100 disabled:opacity-50"
             >
               {results?.aiJudge.status === 'RUNNING' ? 'Evaluating...' : 'Run AI Judge'}
             </button>
@@ -233,7 +233,7 @@ export function MatchResultsPanel({ room, aiRevision = 0, onBackToLobby }: Match
         </div>
 
         {results?.aiJudge.status === 'UNAVAILABLE' && results.aiJudge.error && (
-          <div className="mt-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
+          <div className="mt-4 rounded-xl border border-amber-400 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-900">
             {results.aiJudge.error}
           </div>
         )}
@@ -246,24 +246,24 @@ export function MatchResultsPanel({ room, aiRevision = 0, onBackToLobby }: Match
             ].map((item) => (
               <div
                 key={item.label}
-                className="rounded-lg border border-slate-800 bg-slate-950/70 p-4 text-xs"
+                className="rounded-xl border border-slate-200 bg-[#FAF7F2] p-4 text-xs"
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-indigo-400">
+                  <span className="font-bold text-violet-700">
                     {item.label} {item.name ? `· ${item.name}` : ''}
                   </span>
-                  <span className="font-mono text-base font-bold text-amber-300">
+                  <span className="font-mono text-base font-bold text-slate-900">
                     {item.ai ? `${item.ai.overallScore}/100` : '—'}
                   </span>
                 </div>
                 {item.ai ? (
                   <>
-                    <div className="mt-2 grid grid-cols-3 gap-2 text-slate-300">
+                    <div className="mt-2 grid grid-cols-3 gap-2 font-medium text-slate-700">
                       <div>Similarity: {item.ai.similarityScore}</div>
                       <div>Completeness: {item.ai.completenessScore}</div>
                       <div>Creativity: {item.ai.creativityScore}</div>
                     </div>
-                    <p className="mt-2 text-slate-400">{item.ai.explanation}</p>
+                    <p className="mt-2 text-slate-600">{item.ai.explanation}</p>
                   </>
                 ) : (
                   <p className="mt-2 text-slate-500">Not evaluated.</p>

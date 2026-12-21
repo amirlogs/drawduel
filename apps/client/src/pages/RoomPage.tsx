@@ -148,14 +148,14 @@ export function RoomPage({ roomCode, onLeaveRoom }: RoomPageProps) {
 
   if (error) {
     return (
-      <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6">
-        <div className="rounded-2xl border border-rose-500/40 bg-slate-900/80 p-8 text-center">
-          <h1 className="text-xl font-semibold text-white">Room Error</h1>
-          <p className="mt-2 text-sm text-rose-200">{error}</p>
+      <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center bg-[#FAF8F5] px-6">
+        <div className="rounded-3xl border-2 border-slate-900 bg-white p-8 text-center shadow-[6px_6px_0px_#111827]">
+          <h1 className="text-xl font-bold text-slate-900">Room Error</h1>
+          <p className="mt-2 text-sm text-rose-700">{error}</p>
           <button
             type="button"
             onClick={onLeaveRoom}
-            className="mt-6 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500"
+            className="mt-6 rounded-xl border-2 border-slate-900 bg-[#FF6B4A] px-4 py-2 text-sm font-bold text-slate-950 shadow-[2px_2px_0px_#111827] hover:bg-[#f65a38]"
           >
             Back to Lobby
           </button>
@@ -166,7 +166,7 @@ export function RoomPage({ roomCode, onLeaveRoom }: RoomPageProps) {
 
   if (!room) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-sm text-slate-400">
+      <div className="flex min-h-screen items-center justify-center bg-[#FAF8F5] text-sm font-medium text-slate-600">
         Loading room {roomCode}...
       </div>
     );

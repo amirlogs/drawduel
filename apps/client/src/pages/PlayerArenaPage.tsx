@@ -7,7 +7,7 @@ import {
   type StrokeTool,
 } from '@drawduel/shared';
 import { DrawingCanvas } from '../components/DrawingCanvas';
-import { DoodleStickWaiting } from '../components/DoodleArt';
+import { DoodleMascot, DoodleStickWaiting } from '../components/DoodleArt';
 import { MatchResultsPanel } from '../components/MatchResultsPanel';
 import { clientEnv } from '../config/env';
 import { useAuth } from '../context/AuthContext';
@@ -28,7 +28,7 @@ interface PlayerArenaPageProps {
   onLeaveRoom: () => void;
 }
 
-const COLOR_SWATCHES = ['#111827', '#7c3aed', '#06b6d4', '#d97706', '#dc2626'] as const;
+const COLOR_SWATCHES = ['#111827', '#7c3aed', '#f43f5e', '#d97706', '#65a30d'] as const;
 const BRUSH_SIZES = [4, 8, 14, 22] as const;
 
 function formatTimer(totalSeconds: number): string {
@@ -94,47 +94,47 @@ export function PlayerArenaPage({
     : null;
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#0b0d14] text-slate-100">
-      {/* Top Header Bar matching Stitch Player Design */}
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 bg-[#0f111a] px-4 py-2.5">
+    <div className="flex min-h-screen flex-col bg-[#FAF8F5] text-slate-900">
+      {/* Top Header Bar */}
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-slate-900 bg-white px-4 py-2.5">
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={onLeaveRoom}
-            className="flex items-center gap-2 text-left hover:opacity-90"
+            className="flex items-center gap-2 text-left hover:opacity-85"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-xs font-bold text-white">
-              ✎
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl border-2 border-slate-900 bg-white shadow-[2px_2px_0px_#8b5cf6]">
+              <DoodleMascot className="h-6 w-6" />
             </span>
-            <span className="text-base font-bold tracking-tight text-white">DrawDuel</span>
+            <span className="text-base font-bold tracking-tight text-slate-900">DrawDuel</span>
           </button>
 
-          <span className="rounded-md border border-slate-700/80 bg-slate-900 px-2.5 py-1 font-mono text-xs text-slate-300">
-            ROOM <strong className="text-white">{room.roomCode}</strong>
+          <span className="rounded-xl border-2 border-slate-900 bg-[#FAF7F2] px-2.5 py-1 font-mono text-xs text-slate-700">
+            ROOM <strong className="text-slate-900">{room.roomCode}</strong>
           </span>
 
           <div className="flex items-center gap-2 text-xs">
-            <span className="font-medium text-slate-200">{user?.username}</span>
-            <span className="rounded bg-indigo-600/30 px-2 py-0.5 font-semibold text-indigo-300">
+            <span className="font-semibold text-slate-900">{user?.username}</span>
+            <span className="rounded-full border border-slate-900 bg-violet-200 px-2.5 py-0.5 font-bold text-slate-900">
               {mySlot === 'PLAYER_A' ? 'PLAYER A' : 'PLAYER B'}
             </span>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/90 px-3 py-1.5 text-xs">
+          <div className="flex items-center gap-2 rounded-xl border border-slate-300 bg-[#FAF7F2] px-3 py-1.5 text-xs">
             <span
               className={`h-2 w-2 rounded-full ${
-                opponent?.connected ? 'bg-lime-400' : 'bg-slate-500'
+                opponent?.connected ? 'bg-lime-400 border border-slate-900' : 'bg-slate-400'
               }`}
             />
-            <span className="text-slate-300">
+            <span className="font-medium text-slate-700">
               Opponent: {opponent ? opponent.username : 'Waiting...'}
             </span>
           </div>
 
-          <div className="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-1.5 font-mono text-sm font-semibold text-white">
-            <span className="text-slate-400">⏱</span>
+          <div className="flex items-center gap-2 rounded-xl border-2 border-slate-900 bg-white px-3.5 py-1.5 font-mono text-sm font-bold text-slate-900 shadow-[2px_2px_0px_#111827]">
+            <span className="text-slate-500">⏱</span>
             <span>{formatTimer(remainingSeconds)}</span>
           </div>
         </div>
@@ -149,16 +149,16 @@ export function PlayerArenaPage({
           {/* Left Primary Drawing Area */}
           <div className="flex flex-col gap-3">
             {/* Drawing Toolbar */}
-            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-[#121521] px-3.5 py-2">
+            <div className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-slate-900 bg-white px-3.5 py-2 shadow-[3px_3px_0px_#111827]">
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   disabled={!canDraw}
                   onClick={() => setTool('pencil')}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                  className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                     tool === 'pencil'
-                      ? 'bg-indigo-600 text-white'
-                      : 'border border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800'
+                      ? 'border-2 border-slate-900 bg-violet-200 text-slate-900'
+                      : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
                   } disabled:opacity-50`}
                 >
                   ✎ Pencil
@@ -167,21 +167,21 @@ export function PlayerArenaPage({
                   type="button"
                   disabled={!canDraw}
                   onClick={() => setTool('eraser')}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                  className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                     tool === 'eraser'
-                      ? 'bg-indigo-600 text-white'
-                      : 'border border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800'
+                      ? 'border-2 border-slate-900 bg-violet-200 text-slate-900'
+                      : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
                   } disabled:opacity-50`}
                 >
                   ⌫ Eraser
                 </button>
               </div>
 
-              <div className="h-5 w-px bg-slate-800" />
+              <div className="h-5 w-px bg-slate-200" />
 
               {/* Colors */}
               <div className="flex items-center gap-1.5">
-                <span className="mr-1 text-xs text-slate-400">Color</span>
+                <span className="mr-1 text-xs font-medium text-slate-500">Color</span>
                 {COLOR_SWATCHES.map((swatch) => (
                   <button
                     key={swatch}
@@ -195,8 +195,8 @@ export function PlayerArenaPage({
                     style={{ backgroundColor: swatch }}
                     className={`h-6 w-6 rounded-full border-2 transition ${
                       color === swatch && tool === 'pencil'
-                        ? 'scale-110 border-white'
-                        : 'border-slate-700'
+                        ? 'scale-110 border-slate-900 ring-2 ring-amber-300'
+                        : 'border-slate-300'
                     }`}
                   />
                 ))}
@@ -209,15 +209,15 @@ export function PlayerArenaPage({
                     setColor(e.target.value);
                     setTool('pencil');
                   }}
-                  className="h-6 w-6 cursor-pointer rounded-full border border-slate-700 bg-transparent p-0"
+                  className="h-6 w-6 cursor-pointer rounded-full border border-slate-300 bg-transparent p-0"
                 />
               </div>
 
-              <div className="h-5 w-px bg-slate-800" />
+              <div className="h-5 w-px bg-slate-200" />
 
               {/* Brush Sizes */}
               <div className="flex items-center gap-1.5">
-                <span className="mr-1 text-xs text-slate-400">Size</span>
+                <span className="mr-1 text-xs font-medium text-slate-500">Size</span>
                 {BRUSH_SIZES.map((size) => (
                   <button
                     key={size}
@@ -225,14 +225,14 @@ export function PlayerArenaPage({
                     aria-label={`Brush size ${size}`}
                     disabled={!canDraw}
                     onClick={() => setBrushSize(size)}
-                    className={`flex h-7 w-7 items-center justify-center rounded-md border transition ${
+                    className={`flex h-7 w-7 items-center justify-center rounded-lg border transition ${
                       brushSize === size
-                        ? 'border-indigo-400 bg-indigo-600/30'
-                        : 'border-slate-700 bg-slate-900 hover:bg-slate-800'
+                        ? 'border-2 border-slate-900 bg-amber-200'
+                        : 'border-slate-300 bg-white hover:bg-slate-50'
                     }`}
                   >
                     <span
-                      className="rounded-full bg-slate-200"
+                      className="rounded-full bg-slate-900"
                       style={{
                         width: `${Math.max(4, Math.min(14, size * 0.65))}px`,
                         height: `${Math.max(4, Math.min(14, size * 0.65))}px`,
@@ -242,7 +242,7 @@ export function PlayerArenaPage({
                 ))}
               </div>
 
-              <div className="h-5 w-px bg-slate-800" />
+              <div className="h-5 w-px bg-slate-200" />
 
               {/* Undo / Redo / Clear */}
               <div className="ml-auto flex items-center gap-1.5">
@@ -251,7 +251,7 @@ export function PlayerArenaPage({
                   aria-label="Undo"
                   disabled={!canDraw || myStrokes.length === 0}
                   onClick={handleUndo}
-                  className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-40"
+                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-40"
                 >
                   ↶
                 </button>
@@ -260,7 +260,7 @@ export function PlayerArenaPage({
                   aria-label="Redo"
                   disabled={!canDraw}
                   onClick={handleRedo}
-                  className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-40"
+                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-40"
                 >
                   ↷
                 </button>
@@ -268,7 +268,7 @@ export function PlayerArenaPage({
                   type="button"
                   disabled={!canDraw}
                   onClick={handleClear}
-                  className="rounded-lg border border-rose-800/70 bg-rose-950/70 px-3 py-1.5 text-xs font-medium text-rose-200 hover:bg-rose-900/70 disabled:opacity-40"
+                  className="rounded-lg border-2 border-slate-900 bg-rose-200 px-3 py-1.5 text-xs font-bold text-slate-900 hover:bg-rose-100 disabled:opacity-40"
                 >
                   Clear
                 </button>
@@ -276,14 +276,14 @@ export function PlayerArenaPage({
             </div>
 
             {/* White Drawing Canvas */}
-            <div className="relative flex-1 min-h-[460px] rounded-xl border border-slate-800 bg-white p-1 shadow-inner">
-              <div className="pointer-events-none absolute left-3 top-3 z-10 flex items-center gap-2 rounded-full bg-slate-900/85 px-3 py-1 text-xs font-medium text-slate-200">
+            <div className="relative flex-1 min-h-[460px] rounded-2xl border-2 border-slate-900 bg-white p-1 shadow-[4px_4px_0px_#111827]">
+              <div className="pointer-events-none absolute left-3 top-3 z-10 flex items-center gap-2 rounded-full border border-slate-900 bg-[#FAF7F2] px-3 py-1 text-xs font-semibold text-slate-900">
                 <span
                   className={`h-2 w-2 rounded-full ${
                     room.status === 'RUNNING' && connected
-                      ? 'bg-lime-400'
+                      ? 'bg-lime-400 border border-slate-900'
                       : room.status === 'PAUSED'
-                        ? 'bg-amber-300'
+                        ? 'bg-amber-300 border border-slate-900'
                         : 'bg-slate-400'
                   }`}
                 />
@@ -312,14 +312,14 @@ export function PlayerArenaPage({
           {/* Right Sidebar */}
           <aside className="flex flex-col gap-4">
             {/* Reference Image Card */}
-            <div className="rounded-xl border border-slate-800 bg-[#121521] p-3.5">
+            <div className="rounded-2xl border-2 border-slate-900 bg-white p-3.5 shadow-[4px_4px_0px_#111827]">
               <div className="mb-2.5 flex items-center justify-between text-xs">
-                <span className="font-semibold uppercase tracking-wider text-slate-400">
+                <span className="font-bold uppercase tracking-wider text-slate-600">
                   Reference Image
                 </span>
-                <span className="font-medium text-indigo-400">Recreate this</span>
+                <span className="font-bold text-violet-700">Recreate this</span>
               </div>
-              <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-lg bg-white p-2">
+              <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white p-2">
                 {referenceSrc ? (
                   <img
                     src={referenceSrc}
@@ -336,45 +336,49 @@ export function PlayerArenaPage({
             </div>
 
             {/* Competitor Live Preview Card */}
-            <div className="rounded-xl border border-slate-800 bg-[#121521] p-3.5">
+            <div className="rounded-2xl border-2 border-slate-900 bg-white p-3.5 shadow-[4px_4px_0px_#111827]">
               <div className="mb-2.5 flex items-center justify-between text-xs">
-                <span className="font-medium text-white">
+                <span className="font-bold text-slate-900">
                   {opponent ? opponent.username : 'Waiting for opponent'}
                 </span>
-                <span className="flex items-center gap-1.5 text-lime-400">
-                  <span className="h-1.5 w-1.5 rounded-full bg-lime-400" />
+                <span className="flex items-center gap-1.5 font-semibold text-emerald-700">
+                  <span className="h-2 w-2 rounded-full border border-slate-900 bg-lime-400" />
                   {opponent?.connected ? 'Live' : 'Offline'}
                 </span>
               </div>
-              <div className="aspect-[4/3] overflow-hidden rounded-lg border border-slate-800 bg-white">
+              <div className="aspect-[4/3] overflow-hidden rounded-xl border-2 border-slate-900 bg-white">
                 <DrawingCanvas strokes={opponentStrokes} interactive={false} />
               </div>
-              <p className="mt-2 text-xs text-slate-400">
+              <p className="mt-2 text-xs font-medium text-slate-500">
                 {mySlot === 'PLAYER_A' ? 'Player B' : 'Player A'} · {opponentStrokes.length} strokes
               </p>
             </div>
 
             {/* Match Info Card */}
-            <div className="rounded-xl border border-slate-800 bg-[#121521] p-3.5 text-xs">
-              <h3 className="mb-2.5 font-semibold text-white">Match Info</h3>
+            <div className="rounded-2xl border-2 border-slate-900 bg-white p-3.5 text-xs shadow-[4px_4px_0px_#111827]">
+              <h3 className="mb-2.5 font-bold text-slate-900">Match Info</h3>
               <dl className="space-y-1.5">
                 <div className="flex justify-between">
-                  <dt className="text-slate-400">Host</dt>
-                  <dd className="font-medium text-slate-200">{room.hostUsername}</dd>
+                  <dt className="text-slate-500">Host</dt>
+                  <dd className="font-semibold text-slate-900">{room.hostUsername}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-slate-400">Status</dt>
-                  <dd className="font-medium text-indigo-300">{room.status}</dd>
+                  <dt className="text-slate-500">Status</dt>
+                  <dd className="font-bold text-violet-700">{room.status}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-slate-400">Your Connection</dt>
-                  <dd className={connected ? 'text-emerald-400' : 'text-rose-400'}>
+                  <dt className="text-slate-500">Your Connection</dt>
+                  <dd className={connected ? 'font-semibold text-emerald-700' : 'text-rose-600'}>
                     {connected ? 'Connected' : 'Reconnecting...'}
                   </dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-slate-400">Opponent Status</dt>
-                  <dd className={opponent?.connected ? 'text-lime-400' : 'text-slate-500'}>
+                  <dt className="text-slate-500">Opponent Status</dt>
+                  <dd
+                    className={
+                      opponent?.connected ? 'font-semibold text-emerald-700' : 'text-slate-500'
+                    }
+                  >
                     {opponent ? (opponent.connected ? 'Active' : 'Disconnected') : 'Empty slot'}
                   </dd>
                 </div>

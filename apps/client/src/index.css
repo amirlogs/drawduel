@@ -1,1 +1,19 @@
 @import 'tailwindcss';
+
+@keyframes doodleFloatSlow {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(1.5deg);
+  }
+}
+
+.animate-doodle-float {
+  animation: doodleFloatSlow 6s ease-in-out infinite;
+}
+
+.animate-doodle-float-delayed {
+  animation: doodleFloatSlow 7s ease-in-out 1.5s infinite;
+}

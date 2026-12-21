@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { UserRole } from '@drawduel/shared';
 import { useAuth } from '../context/AuthContext';
+import { FloatingDoodles } from './DoodleArt';
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -13,7 +14,7 @@ export function ProtectedRoute({ children, requiredRole, onUnauthenticated }: Pr
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-sm text-slate-400">
+      <div className="flex min-h-screen items-center justify-center bg-[#FAF8F5] text-sm font-medium text-slate-600">
         Verifying session...
       </div>
     );
@@ -21,35 +22,37 @@ export function ProtectedRoute({ children, requiredRole, onUnauthenticated }: Pr
 
   if (!user) {
     return (
-      <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-12">
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-8 text-center">
-          <h1 className="text-xl font-semibold text-white">Authentication Required</h1>
-          <p className="mt-2 text-sm text-slate-400">
-            Please sign in to access this DrawDuel page.
+      <div className="relative flex min-h-screen items-center justify-center bg-[#FAF8F5] px-6 py-12 text-slate-900">
+        <FloatingDoodles />
+        <main className="relative z-10 w-full max-w-md rounded-3xl border-2 border-slate-900 bg-white p-8 text-center shadow-[6px_6px_0px_#111827]">
+          <h1 className="text-xl font-bold text-slate-900">Authentication Required</h1>
+          <p className="mt-2 text-sm text-slate-600">
+            Please sign in or enter as a guest player to access DrawDuel.
           </p>
           <button
             type="button"
             onClick={onUnauthenticated}
-            className="mt-6 w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-500"
+            className="mt-6 w-full rounded-xl border-2 border-slate-900 bg-[#FF6B4A] px-4 py-2.5 text-sm font-bold text-slate-950 shadow-[3px_3px_0px_#111827] transition hover:bg-[#f65a38]"
           >
             Go to Sign In
           </button>
-        </div>
-      </main>
+        </main>
+      </div>
     );
   }
 
   if (requiredRole && user.role !== requiredRole) {
     return (
-      <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-12">
-        <div className="rounded-2xl border border-rose-500/30 bg-slate-900/80 p-8 text-center">
-          <h1 className="text-xl font-semibold text-white">Access Denied</h1>
-          <p className="mt-2 text-sm text-slate-400">
-            This route requires <span className="font-medium text-violet-300">{requiredRole}</span>{' '}
-            permissions.
+      <div className="relative flex min-h-screen items-center justify-center bg-[#FAF8F5] px-6 py-12 text-slate-900">
+        <FloatingDoodles />
+        <main className="relative z-10 w-full max-w-md rounded-3xl border-2 border-rose-600 bg-white p-8 text-center shadow-[6px_6px_0px_#111827]">
+          <h1 className="text-xl font-bold text-slate-900">Access Denied</h1>
+          <p className="mt-2 text-sm text-slate-600">
+            This route requires{' '}
+            <span className="font-semibold text-violet-700">{requiredRole}</span> permissions.
           </p>
-        </div>
-      </main>
+        </main>
+      </div>
     );
   }
 

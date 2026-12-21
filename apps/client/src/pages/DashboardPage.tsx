@@ -1,12 +1,18 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { MATCH_TIMING, RoomCodeSchema, type MatchHistoryEntry } from '@drawduel/shared';
-import { DoodleMascot, DoodleSparkle } from '../components/DoodleArt';
+import { DoodleMascot, FloatingDoodles } from '../components/DoodleArt';
 import { useAuth } from '../context/AuthContext';
 import { ApiError, matchesApi, roomApi } from '../lib/api';
 
 interface DashboardPageProps {
   onEnterRoom: (roomCode: string) => void;
 }
+
+const BADGE_TINTS = [
+  'bg-amber-100 text-amber-900 border-amber-200',
+  'bg-violet-100 text-violet-900 border-violet-200',
+  'bg-rose-100 text-rose-900 border-rose-200',
+] as const;
 
 export function DashboardPage({ onEnterRoom }: DashboardPageProps) {
   const { user, logout } = useAuth();
@@ -82,21 +88,26 @@ export function DashboardPage({ onEnterRoom }: DashboardPageProps) {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center px-6 py-12">
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-8 shadow-xl">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-6">
+    <div className="relative flex min-h-screen items-center justify-center bg-[#FAF8F5] px-4 py-10 text-slate-900">
+      <FloatingDoodles />
+
+      <main className="relative z-10 w-full max-w-3xl rounded-3xl border-2 border-slate-900 bg-white p-6 shadow-[6px_6px_0px_#111827] sm:p-8">
+        {/* Card Header */}
+        <header className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <DoodleMascot className="h-14 w-14 shrink-0" />
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-slate-900 bg-white shadow-[3px_3px_0px_#8b5cf6]">
+              <DoodleMascot className="h-9 w-9" />
+            </div>
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/40 bg-amber-300/10 px-3 py-1 text-xs font-medium text-amber-200">
-                <DoodleSparkle className="h-3.5 w-3.5" />
-                DrawDuel Lobby
-              </span>
-              <h1 className="mt-2 text-3xl font-bold tracking-tight text-white">
-                Welcome, {user.username}
-              </h1>
-              <p className="mt-1 text-sm text-slate-400">
-                {user.email} · <span className="font-semibold text-violet-300">{user.role}</span>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="text-2xl font-bold tracking-tight text-slate-900">DrawDuel</h1>
+                <span className="rounded-full border border-slate-900 bg-lime-300 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wide text-slate-900">
+                  {user.role === 'HOST' ? 'HOST LOBBY' : 'PLAYER LOBBY'}
+                </span>
+              </div>
+              <p className="mt-0.5 text-sm text-slate-600">
+                Welcome back, <span className="font-semibold text-slate-900">{user.username}</span>{' '}
+                · {user.email}
               </p>
             </div>
           </div>
@@ -105,134 +116,189 @@ export function DashboardPage({ onEnterRoom }: DashboardPageProps) {
             type="button"
             onClick={handleLogout}
             disabled={loggingOut}
-            className="rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-200 transition hover:bg-slate-700 disabled:opacity-50"
+            className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 transition hover:bg-slate-50 disabled:opacity-50"
           >
             {loggingOut ? 'Signing out...' : 'Sign out'}
           </button>
-        </div>
+        </header>
 
         {error && (
           <div
             role="alert"
-            className="mt-6 rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200"
+            className="mt-5 rounded-xl border-2 border-rose-500 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800"
           >
             {error}
           </div>
         )}
 
-        {user.role === 'HOST' ? (
-          <form onSubmit={handleCreateRoom} className="mt-6 space-y-4">
-            <h2 className="text-lg font-semibold text-white">Host a 1v1 Competition</h2>
-            <p className="text-sm text-slate-400">
-              Create a competition room, share the generated room code with Player A and Player B,
-              and upload a reference image.
-            </p>
-            <div className="flex flex-wrap items-end gap-4">
-              <div>
-                <label htmlFor="room-duration" className="block text-xs font-medium text-slate-400">
-                  Round Duration (seconds)
-                </label>
-                <input
-                  id="room-duration"
-                  type="number"
-                  min={MATCH_TIMING.MIN_DURATION_SECONDS}
-                  max={MATCH_TIMING.MAX_DURATION_SECONDS}
-                  value={duration}
-                  onChange={(e) => setDuration(Number(e.target.value))}
-                  className="mt-1.5 w-36 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
-                />
+        {/* Primary Competition Action Card */}
+        <section className="mt-6 rounded-2xl border border-slate-200 bg-[#FAF7F2] p-5 sm:p-6">
+          {user.role === 'HOST' ? (
+            <form onSubmit={handleCreateRoom} className="space-y-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-bold text-slate-900">Start a New Doodle Duel</h2>
+                  <p className="mt-0.5 text-sm text-slate-600">
+                    Pick a round timer and open a fresh 1v1 room for your players.
+                  </p>
+                </div>
+                <span className="rounded-full border border-violet-200 bg-violet-100 px-3 py-1 text-xs font-semibold text-violet-700">
+                  ⚡ {MATCH_TIMING.MIN_DURATION_SECONDS}–{MATCH_TIMING.MAX_DURATION_SECONDS}s Timer
+                </span>
               </div>
-              <button
-                type="submit"
-                disabled={busy}
-                className="rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:from-indigo-500 hover:to-violet-500 disabled:opacity-50"
-              >
-                {busy ? 'Creating Room...' : 'Create Competition Room'}
-              </button>
-            </div>
-          </form>
-        ) : (
-          <form onSubmit={handleJoinRoom} className="mt-6 space-y-4">
-            <h2 className="text-lg font-semibold text-white">Join a Competition Room</h2>
-            <p className="text-sm text-slate-400">
-              Enter the 6-character room code provided by the match host to claim Player A or Player
-              B.
-            </p>
-            <div className="flex flex-wrap items-end gap-4">
-              <div className="flex-1 min-w-[200px]">
+
+              <div>
+                <label
+                  htmlFor="room-duration"
+                  className="block text-sm font-semibold text-slate-800"
+                >
+                  Competition duration (seconds)
+                </label>
+                <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center">
+                  <div className="flex flex-1 items-center justify-between rounded-xl border-2 border-slate-900 bg-white px-3.5 py-2.5">
+                    <div className="flex flex-1 items-center gap-2.5">
+                      <span className="text-slate-500" aria-hidden="true">
+                        ⏱
+                      </span>
+                      <input
+                        id="room-duration"
+                        type="number"
+                        min={MATCH_TIMING.MIN_DURATION_SECONDS}
+                        max={MATCH_TIMING.MAX_DURATION_SECONDS}
+                        value={duration}
+                        onChange={(e) => setDuration(Number(e.target.value))}
+                        className="w-full bg-transparent font-mono text-sm font-semibold text-slate-900 focus:outline-none"
+                      />
+                    </div>
+                    <span className="text-xs font-medium text-slate-500">sec</span>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={busy}
+                    className="rounded-xl border-2 border-slate-900 bg-[#FF6B4A] px-6 py-3 text-sm font-bold text-slate-950 shadow-[3px_3px_0px_#111827] transition hover:bg-[#f65a38] active:translate-y-0.5 disabled:opacity-50"
+                  >
+                    {busy ? 'Creating Room...' : '⊕ Create Competition Room'}
+                  </button>
+                </div>
+              </div>
+            </form>
+          ) : (
+            <form onSubmit={handleJoinRoom} className="space-y-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-bold text-slate-900">Join a Doodle Duel</h2>
+                  <p className="mt-0.5 text-sm text-slate-600">
+                    Enter the room code shared by your host to join as Player A or Player B.
+                  </p>
+                </div>
+                <span className="rounded-full border border-violet-200 bg-violet-100 px-3 py-1 text-xs font-semibold text-violet-700">
+                  1v1 Live Match
+                </span>
+              </div>
+
+              <div>
                 <label
                   htmlFor="join-room-code"
-                  className="block text-xs font-medium text-slate-400"
+                  className="block text-sm font-semibold text-slate-800"
                 >
                   Room Code
                 </label>
-                <input
-                  id="join-room-code"
-                  type="text"
-                  value={roomCodeInput}
-                  onChange={(e) => setRoomCodeInput(e.target.value.toUpperCase())}
-                  placeholder="e.g. DD8492"
-                  maxLength={12}
-                  className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 font-mono text-sm uppercase tracking-widest text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
-                />
+                <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center">
+                  <input
+                    id="join-room-code"
+                    type="text"
+                    value={roomCodeInput}
+                    onChange={(e) => setRoomCodeInput(e.target.value.toUpperCase())}
+                    placeholder="e.g. DD8492"
+                    maxLength={12}
+                    className="flex-1 rounded-xl border-2 border-slate-900 bg-white px-3.5 py-2.5 font-mono text-sm font-semibold uppercase tracking-widest text-slate-900 placeholder-slate-400 focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    disabled={busy}
+                    className="rounded-xl border-2 border-slate-900 bg-[#FF6B4A] px-6 py-3 text-sm font-bold text-slate-950 shadow-[3px_3px_0px_#111827] transition hover:bg-[#f65a38] active:translate-y-0.5 disabled:opacity-50"
+                  >
+                    {busy ? 'Joining...' : 'Join Room'}
+                  </button>
+                </div>
               </div>
-              <button
-                type="submit"
-                disabled={busy}
-                className="rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:from-indigo-500 hover:to-violet-500 disabled:opacity-50"
-              >
-                {busy ? 'Joining...' : 'Join Room'}
-              </button>
-            </div>
-          </form>
-        )}
+            </form>
+          )}
+        </section>
 
-        {/* Recent Match History (Redis Cached) */}
-        <section className="mt-8 border-t border-slate-800 pt-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-400">
-              Recent Completed Matches
-            </h2>
-            <div className="flex items-center gap-2 text-xs">
-              {cacheInfo && (
-                <span className="rounded border border-slate-700 bg-slate-950 px-2 py-0.5 font-mono text-slate-300">
-                  Cache: {cacheInfo.status} (TTL {cacheInfo.ttlSeconds}s)
-                </span>
-              )}
-              <button
-                type="button"
-                onClick={() => void loadHistory()}
-                className="rounded border border-slate-700 bg-slate-900 px-2.5 py-1 text-slate-300 hover:bg-slate-800"
-              >
-                Refresh
-              </button>
-            </div>
+        {/* Recent Completed Matches (Redis Cached) */}
+        <section className="mt-6">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-bold text-slate-900">Recent Completed Matches</h2>
+            <span className="text-xs font-medium text-slate-500">
+              {history.length > 0 ? `Last ${history.length} rounds` : 'No rounds yet'}
+            </span>
           </div>
 
           {history.length === 0 ? (
-            <p className="mt-3 text-xs text-slate-500">No completed matches yet.</p>
+            <div className="mt-3 rounded-xl border border-dashed border-slate-300 bg-[#FAF7F2] px-4 py-6 text-center text-sm text-slate-500">
+              Completed matches will appear here once a round finishes.
+            </div>
           ) : (
-            <ul className="mt-3 space-y-2 text-xs">
-              {history.map((m) => (
+            <ul className="mt-3 space-y-2.5">
+              {history.map((m, idx) => (
                 <li
                   key={m.roomCode}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950/60 px-3.5 py-2.5"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3"
                 >
-                  <div>
-                    <span className="font-mono font-semibold text-white">{m.roomCode}</span>
-                    <span className="ml-2 text-slate-400">
-                      {m.playerAUsername ?? 'Player A'} vs {m.playerBUsername ?? 'Player B'}
+                  <div className="flex items-center gap-3">
+                    <span
+                      className={`rounded-lg border px-2.5 py-1 font-mono text-xs font-bold ${
+                        BADGE_TINTS[idx % BADGE_TINTS.length]
+                      }`}
+                    >
+                      {m.roomCode}
                     </span>
+                    <div>
+                      <div className="text-sm font-semibold text-slate-900">
+                        {m.playerAUsername ?? 'Player A'} vs {m.playerBUsername ?? 'Player B'}
+                      </div>
+                      <div className="text-xs text-slate-500">
+                        Host: {m.hostUsername} · {m.duration}s
+                      </div>
+                    </div>
                   </div>
-                  <span className="font-medium text-indigo-300">
-                    {m.winnerSlot ? `Winner: ${m.winnerSlot}` : 'Completed'}
+
+                  <span className="rounded-full border border-lime-400 bg-lime-100 px-3 py-1 text-xs font-semibold text-slate-900">
+                    {m.winnerSlot === 'TIE'
+                      ? 'Tie'
+                      : m.winnerSlot
+                        ? `Winner: ${m.winnerSlot}`
+                        : 'Completed'}
                   </span>
                 </li>
               ))}
             </ul>
           )}
+
+          {/* Cache Status & Refresh Footer */}
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
+            <div className="flex items-center gap-2 text-xs text-slate-600">
+              <span className="h-2.5 w-2.5 rounded-full border border-slate-900 bg-lime-400" />
+              <span>
+                Redis cache:{' '}
+                <strong className="text-slate-900">
+                  {cacheInfo ? `${cacheInfo.status} (TTL ${cacheInfo.ttlSeconds}s)` : 'Ready'}
+                </strong>
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => void loadHistory()}
+              className="rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-50"
+            >
+              ↻ Refresh
+            </button>
+          </div>
         </section>
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }

@@ -6,6 +6,7 @@ import { ApiError, roomApi } from '../lib/api';
 import { DrawingCanvas } from '../components/DrawingCanvas';
 import {
   DOODLE_PRESETS,
+  DoodleMascot,
   DoodleStickWaiting,
   renderDoodlePresetToPngDataUrl,
 } from '../components/DoodleArt';
@@ -125,42 +126,42 @@ export function HostDashboardPage({
   const isCompletedPhase = room.status === 'COMPLETED';
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#0b0d14] text-slate-100">
-      {/* Top Header Bar matching Stitch Host Design */}
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 bg-[#0f111a] px-4 py-2.5">
+    <div className="flex min-h-screen flex-col bg-[#FAF8F5] text-slate-900">
+      {/* Top Header Bar */}
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-slate-900 bg-white px-4 py-2.5">
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={onLeaveRoom}
-            className="flex items-center gap-2 text-left hover:opacity-90"
+            className="flex items-center gap-2 text-left hover:opacity-85"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-xs font-bold text-white">
-              ✎
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl border-2 border-slate-900 bg-white shadow-[2px_2px_0px_#8b5cf6]">
+              <DoodleMascot className="h-6 w-6" />
             </span>
-            <span className="text-base font-bold tracking-tight text-white">DrawDuel</span>
+            <span className="text-base font-bold tracking-tight text-slate-900">DrawDuel</span>
           </button>
 
           <button
             type="button"
             onClick={() => void handleCopyCode()}
-            className="flex items-center gap-2 rounded-md border border-slate-700/80 bg-slate-900 px-2.5 py-1 font-mono text-xs text-slate-300 hover:border-slate-600"
+            className="flex items-center gap-2 rounded-xl border-2 border-slate-900 bg-[#FAF7F2] px-2.5 py-1 font-mono text-xs text-slate-700 hover:bg-amber-100"
           >
             <span>
-              ROOM <strong className="text-white">{room.roomCode}</strong>
+              ROOM <strong className="text-slate-900">{room.roomCode}</strong>
             </span>
-            <span className="text-indigo-400">{copied ? 'Copied' : '⧉'}</span>
+            <span className="font-bold text-violet-700">{copied ? 'Copied' : '⧉'}</span>
           </button>
 
           <span
-            className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold ${
+            className={`flex items-center gap-1.5 rounded-full border border-slate-900 px-2.5 py-1 text-xs font-bold ${
               room.status === 'RUNNING'
-                ? 'border-lime-400/40 bg-lime-400/10 text-lime-300'
-                : 'border-slate-700 bg-slate-900 text-slate-300'
+                ? 'bg-lime-300 text-slate-900'
+                : 'bg-amber-200 text-slate-900'
             }`}
           >
             <span
               className={`h-1.5 w-1.5 rounded-full ${
-                room.status === 'RUNNING' ? 'bg-lime-400' : 'bg-slate-400'
+                room.status === 'RUNNING' ? 'bg-slate-900' : 'bg-slate-700'
               }`}
             />
             {room.status}
@@ -168,31 +169,31 @@ export function HostDashboardPage({
         </div>
 
         {/* Center Timer */}
-        <div className="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-1.5 font-mono text-sm font-semibold text-white">
-          <span className="text-slate-400">⏱</span>
+        <div className="flex items-center gap-2 rounded-xl border-2 border-slate-900 bg-white px-4 py-1.5 font-mono text-sm font-bold text-slate-900 shadow-[2px_2px_0px_#111827]">
+          <span className="text-slate-500">⏱</span>
           <span>{formatTimer(remainingSeconds)}</span>
         </div>
 
         {/* Right Phase Pills + Host Badge */}
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center rounded-lg border border-slate-800 bg-slate-950 p-0.5 text-xs">
+          <div className="flex items-center rounded-xl border border-slate-300 bg-[#FAF7F2] p-0.5 text-xs">
             <span
-              className={`rounded-md px-2.5 py-1 ${
-                isWaitingPhase ? 'bg-indigo-600 font-semibold text-white' : 'text-slate-400'
+              className={`rounded-lg px-2.5 py-1 ${
+                isWaitingPhase ? 'bg-violet-600 font-semibold text-white' : 'text-slate-500'
               }`}
             >
               Waiting
             </span>
             <span
-              className={`rounded-md px-2.5 py-1 ${
-                isLivePhase ? 'bg-indigo-600 font-semibold text-white' : 'text-slate-400'
+              className={`rounded-lg px-2.5 py-1 ${
+                isLivePhase ? 'bg-violet-600 font-semibold text-white' : 'text-slate-500'
               }`}
             >
               Live
             </span>
             <span
-              className={`rounded-md px-2.5 py-1 ${
-                isCompletedPhase ? 'bg-indigo-600 font-semibold text-white' : 'text-slate-400'
+              className={`rounded-lg px-2.5 py-1 ${
+                isCompletedPhase ? 'bg-violet-600 font-semibold text-white' : 'text-slate-500'
               }`}
             >
               Completed
@@ -200,8 +201,8 @@ export function HostDashboardPage({
           </div>
 
           <div className="text-right text-xs">
-            <div className="font-medium text-white">{user?.username}</div>
-            <div className="text-[10px] font-semibold tracking-wider text-indigo-400">HOST</div>
+            <div className="font-semibold text-slate-900">{user?.username}</div>
+            <div className="text-[10px] font-bold tracking-wider text-violet-700">HOST</div>
           </div>
         </div>
       </header>
@@ -210,18 +211,18 @@ export function HostDashboardPage({
         {error && (
           <div
             role="alert"
-            className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-sm text-rose-200"
+            className="rounded-xl border-2 border-rose-500 bg-rose-50 px-4 py-2.5 text-sm font-medium text-rose-800"
           >
             {error}
           </div>
         )}
 
-        {/* Top Control & Reference Bar matching Stitch Host Design */}
-        <section className="grid items-center gap-4 rounded-xl border border-slate-800 bg-[#121521] p-4 lg:grid-cols-[1fr_auto_1fr]">
+        {/* Top Control & Reference Bar */}
+        <section className="grid items-center gap-4 rounded-2xl border-2 border-slate-900 bg-white p-4 shadow-[4px_4px_0px_#111827] lg:grid-cols-[1fr_auto_1fr]">
           {/* Left: Duration & Reference Upload */}
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-2">
-              <label htmlFor="host-duration" className="text-xs text-slate-400">
+              <label htmlFor="host-duration" className="text-xs font-semibold text-slate-700">
                 Duration (s)
               </label>
               <input
@@ -237,7 +238,7 @@ export function HostDashboardPage({
                     void runAction(() => roomApi.updateDuration(room.roomCode, durationInput));
                   }
                 }}
-                className="w-20 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-white disabled:opacity-50"
+                className="w-20 rounded-xl border-2 border-slate-900 bg-white px-2.5 py-1.5 font-mono text-xs font-semibold text-slate-900 disabled:opacity-50"
               />
             </div>
 
@@ -252,7 +253,7 @@ export function HostDashboardPage({
               type="button"
               disabled={!canEditSetup || busy}
               onClick={() => fileInputRef.current?.click()}
-              className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 disabled:opacity-40"
+              className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-40"
             >
               ⇄ {room.referenceImage ? 'Change image' : 'Upload reference'}
             </button>
@@ -267,7 +268,7 @@ export function HostDashboardPage({
                   e.target.value = '';
                 }
               }}
-              className="rounded-lg border border-amber-300/40 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-amber-200 disabled:opacity-40"
+              className="rounded-xl border-2 border-slate-900 bg-amber-200 px-2.5 py-1.5 text-xs font-bold text-slate-900 disabled:opacity-40"
             >
               <option value="" disabled>
                 ★ Quick Doodle...
@@ -283,14 +284,14 @@ export function HostDashboardPage({
               type="button"
               disabled={busy}
               onClick={() => void handleCloseRoom()}
-              className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-medium text-slate-400 hover:text-rose-300 disabled:opacity-40"
+              className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:border-rose-400 hover:text-rose-700 disabled:opacity-40"
             >
               Close Room
             </button>
           </div>
 
           {/* Center: Reference Image Preview */}
-          <div className="flex h-36 w-56 items-center justify-center overflow-hidden rounded-xl border border-slate-800 bg-white p-2 mx-auto">
+          <div className="mx-auto flex h-36 w-56 items-center justify-center overflow-hidden rounded-xl border-2 border-slate-900 bg-white p-2">
             {referenceSrc ? (
               <img
                 src={referenceSrc}
@@ -311,7 +312,7 @@ export function HostDashboardPage({
               type="button"
               disabled={room.status !== 'READY' || !room.referenceImage || busy}
               onClick={() => void runAction(() => roomApi.startMatch(room.roomCode))}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-40"
+              className="rounded-xl border-2 border-slate-900 bg-lime-300 px-4 py-2 text-xs font-bold text-slate-900 shadow-[2px_2px_0px_#111827] hover:bg-lime-200 disabled:opacity-40"
             >
               ▶ Start Match
             </button>
@@ -321,7 +322,7 @@ export function HostDashboardPage({
                 type="button"
                 disabled={busy}
                 onClick={() => void runAction(() => roomApi.resumeMatch(room.roomCode))}
-                className="rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-700 disabled:opacity-40"
+                className="rounded-xl border-2 border-slate-900 bg-amber-300 px-4 py-2 text-xs font-bold text-slate-900 shadow-[2px_2px_0px_#111827] hover:bg-amber-200 disabled:opacity-40"
               >
                 ▶ Resume
               </button>
@@ -330,7 +331,7 @@ export function HostDashboardPage({
                 type="button"
                 disabled={room.status !== 'RUNNING' || busy}
                 onClick={() => void runAction(() => roomApi.pauseMatch(room.roomCode))}
-                className="rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-40"
+                className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-40"
               >
                 ⏸ Pause
               </button>
@@ -340,7 +341,7 @@ export function HostDashboardPage({
               type="button"
               disabled={!isLivePhase || busy}
               onClick={() => void runAction(() => roomApi.endMatch(room.roomCode))}
-              className="rounded-lg bg-rose-700 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-600 disabled:opacity-40"
+              className="rounded-xl border-2 border-slate-900 bg-[#FF6B4A] px-4 py-2 text-xs font-bold text-slate-950 shadow-[2px_2px_0px_#111827] hover:bg-[#f65a38] disabled:opacity-40"
             >
               ⏹ End Match
             </button>
@@ -353,22 +354,26 @@ export function HostDashboardPage({
           /* Equal-width Side-by-Side Player Canvases */
           <section className="grid flex-1 gap-4 lg:grid-cols-2">
             {/* Player A Card */}
-            <div className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-[#121521] p-4">
+            <div className="flex flex-col gap-3 rounded-2xl border-2 border-slate-900 bg-white p-4 shadow-[4px_4px_0px_#111827]">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <span className="text-xs font-semibold text-indigo-400">PLAYER A</span>
-                  <span className="text-sm font-semibold text-white">
+                  <span className="rounded-md bg-violet-100 px-2 py-0.5 text-xs font-bold text-violet-800">
+                    PLAYER A
+                  </span>
+                  <span className="text-sm font-bold text-slate-900">
                     {room.playerA ? room.playerA.username : 'Waiting for Player A...'}
                   </span>
                   {room.playerA && (
                     <span
-                      className={`flex items-center gap-1 text-xs ${
-                        room.playerA.connected ? 'text-emerald-400' : 'text-slate-400'
+                      className={`flex items-center gap-1 text-xs font-medium ${
+                        room.playerA.connected ? 'text-emerald-700' : 'text-slate-400'
                       }`}
                     >
                       <span
-                        className={`h-1.5 w-1.5 rounded-full ${
-                          room.playerA.connected ? 'bg-emerald-400' : 'bg-slate-500'
+                        className={`h-2 w-2 rounded-full ${
+                          room.playerA.connected
+                            ? 'bg-lime-400 border border-slate-900'
+                            : 'bg-slate-400'
                         }`}
                       />
                       {room.playerA.connected ? 'Online' : 'Offline'}
@@ -385,20 +390,20 @@ export function HostDashboardPage({
                         roomApi.removePlayer(room.roomCode, room.playerA!.userId),
                       )
                     }
-                    className="rounded border border-slate-700 px-2 py-1 text-xs text-slate-400 hover:text-rose-300"
+                    className="rounded-lg border border-slate-300 px-2 py-1 text-xs font-medium text-slate-600 hover:border-rose-400 hover:text-rose-700"
                   >
                     Remove
                   </button>
                 )}
               </div>
 
-              <div className="flex-1 min-h-[380px] overflow-hidden rounded-xl border border-slate-800 bg-white">
+              <div className="flex-1 min-h-[380px] overflow-hidden rounded-xl border-2 border-slate-900 bg-white">
                 <DrawingCanvas strokes={playerAStrokes} interactive={false} />
               </div>
             </div>
 
             {/* Player B Card */}
-            <div className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-[#121521] p-4">
+            <div className="flex flex-col gap-3 rounded-2xl border-2 border-slate-900 bg-white p-4 shadow-[4px_4px_0px_#111827]">
               <div className="flex items-center justify-between">
                 {room.playerB && canEditSetup ? (
                   <button
@@ -409,7 +414,7 @@ export function HostDashboardPage({
                         roomApi.removePlayer(room.roomCode, room.playerB!.userId),
                       )
                     }
-                    className="rounded border border-slate-700 px-2 py-1 text-xs text-slate-400 hover:text-rose-300"
+                    className="rounded-lg border border-slate-300 px-2 py-1 text-xs font-medium text-slate-600 hover:border-rose-400 hover:text-rose-700"
                   >
                     Remove
                   </button>
@@ -420,26 +425,30 @@ export function HostDashboardPage({
                 <div className="flex items-center gap-2.5">
                   {room.playerB && (
                     <span
-                      className={`flex items-center gap-1 text-xs ${
-                        room.playerB.connected ? 'text-emerald-400' : 'text-slate-400'
+                      className={`flex items-center gap-1 text-xs font-medium ${
+                        room.playerB.connected ? 'text-emerald-700' : 'text-slate-400'
                       }`}
                     >
                       {room.playerB.connected ? 'Online' : 'Offline'}
                       <span
-                        className={`h-1.5 w-1.5 rounded-full ${
-                          room.playerB.connected ? 'bg-emerald-400' : 'bg-slate-500'
+                        className={`h-2 w-2 rounded-full ${
+                          room.playerB.connected
+                            ? 'bg-lime-400 border border-slate-900'
+                            : 'bg-slate-400'
                         }`}
                       />
                     </span>
                   )}
-                  <span className="text-sm font-semibold text-white">
+                  <span className="text-sm font-bold text-slate-900">
                     {room.playerB ? room.playerB.username : 'Waiting for Player B...'}
                   </span>
-                  <span className="text-xs font-semibold text-indigo-400">PLAYER B</span>
+                  <span className="rounded-md bg-rose-100 px-2 py-0.5 text-xs font-bold text-rose-800">
+                    PLAYER B
+                  </span>
                 </div>
               </div>
 
-              <div className="flex-1 min-h-[380px] overflow-hidden rounded-xl border border-slate-800 bg-white">
+              <div className="flex-1 min-h-[380px] overflow-hidden rounded-xl border-2 border-slate-900 bg-white">
                 <DrawingCanvas strokes={playerBStrokes} interactive={false} />
               </div>
             </div>

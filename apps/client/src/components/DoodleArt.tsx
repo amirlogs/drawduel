@@ -1,4 +1,4 @@
-export function DoodleMascot({ className = 'h-12 w-12' }: { className?: string }) {
+export function DoodleMascot({ className = 'h-10 w-10' }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 80 80"
@@ -7,32 +7,30 @@ export function DoodleMascot({ className = 'h-12 w-12' }: { className?: string }
       className={className}
       aria-hidden="true"
     >
-      <circle cx="40" cy="42" r="24" fill="#ffffff" stroke="#111827" strokeWidth="3" />
+      <circle cx="40" cy="43" r="22" fill="#ffffff" stroke="#111827" strokeWidth="3.5" />
       <path
-        d="M26 22 L32 10 L40 19 L49 9 L53 21"
+        d="M27 24 L33 12 L40 21 L47 12 L53 24"
         stroke="#111827"
-        strokeWidth="3"
+        strokeWidth="3.5"
         strokeLinecap="round"
         strokeLinejoin="round"
         fill="#fde047"
       />
-      <circle cx="32" cy="39" r="3.5" fill="#111827" />
-      <circle cx="48" cy="38" r="4" fill="#111827" />
-      <path d="M29 50 Q40 59 52 48" stroke="#111827" strokeWidth="3" strokeLinecap="round" />
-      <path d="M13 38 Q9 32 16 28" stroke="#a3e635" strokeWidth="2.5" strokeLinecap="round" />
-      <path d="M66 36 Q72 30 65 25" stroke="#fb7185" strokeWidth="2.5" strokeLinecap="round" />
+      <circle cx="33" cy="40" r="3" fill="#111827" />
+      <circle cx="47" cy="40" r="3" fill="#111827" />
+      <path d="M32 50 Q40 57 48 50" stroke="#111827" strokeWidth="3" strokeLinecap="round" />
     </svg>
   );
 }
 
-export function DoodleSparkle({ className = 'h-6 w-6' }: { className?: string }) {
+export function DoodleSparkle({ className = 'h-5 w-5' }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
       <path
         d="M16 3 L18.5 13.5 L29 16 L18.5 18.5 L16 29 L13.5 18.5 L3 16 L13.5 13.5 Z"
-        fill="#ffffff"
+        fill="#fde047"
         stroke="#111827"
-        strokeWidth="2.2"
+        strokeWidth="2.4"
         strokeLinejoin="round"
       />
     </svg>
@@ -42,23 +40,25 @@ export function DoodleSparkle({ className = 'h-6 w-6' }: { className?: string })
 export function DoodleStickWaiting({ className = 'h-16 w-16' }: { className?: string }) {
   return (
     <svg viewBox="0 0 80 80" fill="none" className={className} aria-hidden="true">
-      <circle cx="40" cy="20" r="10" fill="#ffffff" stroke="#111827" strokeWidth="2.8" />
-      <circle cx="37" cy="19" r="1.5" fill="#111827" />
-      <circle cx="43" cy="19" r="1.5" fill="#111827" />
-      <path d="M36 24 Q40 27 44 24" stroke="#111827" strokeWidth="2" strokeLinecap="round" />
-      <path d="M40 30 L40 52" stroke="#111827" strokeWidth="2.8" strokeLinecap="round" />
+      <circle cx="40" cy="20" r="10" fill="#ffffff" stroke="#111827" strokeWidth="3" />
+      <circle cx="37" cy="19" r="1.6" fill="#111827" />
+      <circle cx="43" cy="19" r="1.6" fill="#111827" />
+      <path d="M36 24 Q40 27 44 24" stroke="#111827" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M40 30 L40 52" stroke="#111827" strokeWidth="3" strokeLinecap="round" />
       <path
-        d="M40 38 L24 31 M40 38 L56 30"
+        d="M40 38 L22 30 M40 38 L58 30"
         stroke="#111827"
-        strokeWidth="2.8"
+        strokeWidth="3"
         strokeLinecap="round"
       />
       <path
         d="M40 52 L28 68 M40 52 L52 68"
         stroke="#111827"
-        strokeWidth="2.8"
+        strokeWidth="3"
         strokeLinecap="round"
       />
+      <path d="M16 40 Q21 37 24 41" stroke="#8b5cf6" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M56 41 Q61 38 64 42" stroke="#bef264" strokeWidth="2.4" strokeLinecap="round" />
     </svg>
   );
 }
@@ -70,23 +70,221 @@ export function DoodleTrophy({ className = 'h-12 w-12' }: { className?: string }
         d="M18 12 H46 V26 C46 35 40 41 32 41 C24 41 18 35 18 26 V12 Z"
         fill="#fde047"
         stroke="#111827"
-        strokeWidth="2.8"
+        strokeWidth="3"
         strokeLinejoin="round"
       />
       <path
         d="M18 17 H10 C10 26 13 30 18 30"
         stroke="#111827"
-        strokeWidth="2.8"
+        strokeWidth="3"
         strokeLinecap="round"
       />
       <path
         d="M46 17 H54 C54 26 51 30 46 30"
         stroke="#111827"
-        strokeWidth="2.8"
+        strokeWidth="3"
         strokeLinecap="round"
       />
-      <path d="M32 41 V52 M22 52 H42" stroke="#111827" strokeWidth="3" strokeLinecap="round" />
+      <path d="M32 41 V52 M22 52 H42" stroke="#111827" strokeWidth="3.2" strokeLinecap="round" />
     </svg>
+  );
+}
+
+function DoodleSmileStar() {
+  return (
+    <svg viewBox="0 0 110 95" fill="none" className="h-24 w-28" aria-hidden="true">
+      <path
+        d="M22 10 L26 20 L37 21 L28 28 L30 39 L22 33 L13 39 L15 28 L7 21 L18 20 Z"
+        fill="#fde047"
+        stroke="#111827"
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+      <circle cx="58" cy="52" r="28" fill="#ffffff" stroke="#111827" strokeWidth="3.2" />
+      <circle cx="48" cy="46" r="3" fill="#111827" />
+      <circle cx="67" cy="45" r="3" fill="#111827" />
+      <circle cx="41" cy="54" r="3.5" fill="#fb7185" opacity="0.55" />
+      <circle cx="74" cy="53" r="3.5" fill="#fb7185" opacity="0.55" />
+      <path d="M46 57 Q58 68 70 56" stroke="#111827" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function DoodleCatPencil() {
+  return (
+    <svg viewBox="0 0 120 100" fill="none" className="h-24 w-28" aria-hidden="true">
+      <path
+        d="M32 34 L27 12 L47 26 Q58 23 69 26 L88 12 L84 34 C94 45 92 72 58 72 C24 72 22 45 32 34 Z"
+        fill="#ffffff"
+        stroke="#111827"
+        strokeWidth="3.2"
+        strokeLinejoin="round"
+      />
+      <circle cx="46" cy="44" r="3.5" fill="#111827" />
+      <circle cx="69" cy="44" r="3.5" fill="#111827" />
+      <polygon points="58,50 53,56 63,56" fill="#111827" />
+      <path d="M48 60 Q58 66 68 60" stroke="#111827" strokeWidth="2.6" strokeLinecap="round" />
+      <path
+        d="M12 48 L30 50 M10 58 L30 56 M86 50 L104 48 M86 56 L106 58"
+        stroke="#111827"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+      />
+      <g transform="translate(82,66) rotate(-32)">
+        <rect
+          x="0"
+          y="0"
+          width="26"
+          height="9"
+          rx="2"
+          fill="#fde047"
+          stroke="#111827"
+          strokeWidth="2.5"
+        />
+        <polygon points="0,0 -8,4.5 0,9" fill="#ffffff" stroke="#111827" strokeWidth="2.2" />
+      </g>
+    </svg>
+  );
+}
+
+function DoodleBananaShades() {
+  return (
+    <svg viewBox="0 0 110 100" fill="none" className="h-24 w-24" aria-hidden="true">
+      <path
+        d="M36 18 C24 44 28 74 72 82 C85 84 92 76 82 69 C60 63 46 44 45 20 C44 13 38 12 36 18 Z"
+        fill="#fde047"
+        stroke="#111827"
+        strokeWidth="3.2"
+        strokeLinejoin="round"
+      />
+      <rect x="38" y="34" width="15" height="9" rx="2" fill="#111827" />
+      <rect x="57" y="34" width="15" height="9" rx="2" fill="#111827" />
+      <path d="M53 38 H57 M32 37 L38 38" stroke="#111827" strokeWidth="2.6" />
+      <path
+        d="M78 14 L81 22 L89 24 L81 26 L78 34 L75 26 L67 24 L75 22 Z"
+        fill="#bef264"
+        stroke="#111827"
+        strokeWidth="2.2"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function DoodleCrookedHouse() {
+  return (
+    <svg viewBox="0 0 120 100" fill="none" className="h-24 w-28" aria-hidden="true">
+      <path
+        d="M22 46 L58 18 L92 48 Z"
+        fill="#ffffff"
+        stroke="#111827"
+        strokeWidth="3.2"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M29 46 L26 86 L86 84 L84 47"
+        fill="#ffffff"
+        stroke="#111827"
+        strokeWidth="3.2"
+        strokeLinejoin="round"
+      />
+      <rect
+        x="44"
+        y="61"
+        width="16"
+        height="24"
+        fill="#fb7185"
+        stroke="#111827"
+        strokeWidth="2.6"
+      />
+      <rect
+        x="65"
+        y="57"
+        width="12"
+        height="12"
+        fill="#fde047"
+        stroke="#111827"
+        strokeWidth="2.4"
+      />
+      <path
+        d="M74 30 V16 H83 V38"
+        fill="#ffffff"
+        stroke="#111827"
+        strokeWidth="2.6"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M92 78 Q104 74 102 62 M98 66 L102 60 L107 65"
+        stroke="#111827"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function DoodleChickenPencil() {
+  return (
+    <svg viewBox="0 0 110 100" fill="none" className="h-24 w-24" aria-hidden="true">
+      <path
+        d="M26 56 C22 40 33 28 48 32 C54 19 69 21 69 36 C82 42 80 68 57 72 C38 75 30 67 26 56 Z"
+        fill="#ffffff"
+        stroke="#111827"
+        strokeWidth="3.2"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M52 21 Q56 12 61 18 Q65 11 67 21"
+        stroke="#fb7185"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <polygon
+        points="70,31 82,35 70,40"
+        fill="#fde047"
+        stroke="#111827"
+        strokeWidth="2.4"
+        strokeLinejoin="round"
+      />
+      <circle cx="62" cy="30" r="2.5" fill="#111827" />
+      <path
+        d="M46 72 L44 86 M44 86 L38 89 M44 86 L50 89 M58 71 L60 86 M60 86 L54 89 M60 86 L66 89"
+        stroke="#111827"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+      />
+      <path d="M76 78 L96 58" stroke="#8b5cf6" strokeWidth="3.5" strokeLinecap="round" />
+      <circle cx="74" cy="80" r="2.5" fill="#111827" />
+    </svg>
+  );
+}
+
+export function FloatingDoodles() {
+  return (
+    <div
+      className="pointer-events-none fixed inset-0 overflow-hidden select-none"
+      aria-hidden="true"
+    >
+      <div className="animate-doodle-float absolute left-6 top-6 hidden md:block lg:left-12 lg:top-10">
+        <DoodleSmileStar />
+      </div>
+      <div className="animate-doodle-float-delayed absolute right-6 top-6 hidden md:block lg:right-12 lg:top-10">
+        <DoodleCatPencil />
+      </div>
+      <div className="animate-doodle-float-delayed absolute left-6 top-1/2 hidden -translate-y-1/2 lg:left-12 lg:block">
+        <DoodleStickWaiting className="h-24 w-24" />
+      </div>
+      <div className="animate-doodle-float absolute right-6 top-1/2 hidden -translate-y-1/2 lg:right-12 lg:block">
+        <DoodleBananaShades />
+      </div>
+      <div className="animate-doodle-float-delayed absolute bottom-6 left-6 hidden md:block lg:bottom-10 lg:left-12">
+        <DoodleCrookedHouse />
+      </div>
+      <div className="animate-doodle-float absolute bottom-6 right-6 hidden md:block lg:bottom-10 lg:right-12">
+        <DoodleChickenPencil />
+      </div>
+    </div>
   );
 }
 
