@@ -20,6 +20,8 @@ const EnvSchema = z.object({
   CACHE_MATCH_HISTORY_TTL_SECONDS: z.coerce.number().int().positive().default(30),
   OLLAMA_BASE_URL: z.string().url().default('http://localhost:11434'),
   OLLAMA_VISION_MODEL: z.string().min(1).default('llava:7b'),
+  GEMINI_API_KEY: z.string().optional(),
+  GEMINI_MODEL: z.string().min(1).default('gemini-2.5-flash'),
   AI_JUDGE_TIMEOUT_MS: z.coerce.number().int().positive().default(45_000),
   SESSION_COOKIE_NAME: z.string().min(1).default('drawduel_session'),
   CSRF_COOKIE_NAME: z.string().min(1).default('drawduel_csrf'),

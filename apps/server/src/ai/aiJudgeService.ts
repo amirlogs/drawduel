@@ -31,17 +31,23 @@ export interface AiJobState {
 
 const aiJobs = new Map<string, AiJobState>();
 
+function getActiveModelName(): string {
+  return env.GEMINI_API_KEY ? env.GEMINI_MODEL : env.OLLAMA_VISION_MODEL;
+}
+
 export function getAiJobState(roomCode: string): AiJobState {
   return (
     aiJobs.get(roomCode.toUpperCase()) ?? {
       status: 'IDLE',
-      modelName: env.OLLAMA_VISION_MODEL,
+      modelName: getActiveModelName(),
       error: null,
     }
   );
 }
 
-async function loadReferenceImageBase64(referenceImageUrl: string | null): Promise<string | null> {
+async function loadReferenceImageData(
+  referenceImageUrl: string | null,
+): Promise<{ base64: string; mimeType: string } | null> {
   if (!referenceImageUrl) return null;
   const prefix = '/api/uploads/references/';
   if (!referenceImageUrl.startsWith(prefix)) return null;
@@ -50,32 +56,58 @@ async function loadReferenceImageBase64(referenceImageUrl: string | null): Promi
   const fullPath = path.join(UPLOAD_REFERENCES_DIR, filename);
   try {
     const fileBuf = await fs.readFile(fullPath);
-    return fileBuf.toString('base64');
+    const ext = path.extname(filename).toLowerCase();
+    const mimeType = ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg';
+    return { base64: fileBuf.toString('base64'), mimeType };
   } catch {
     return null;
   }
 }
 
-async function evaluateSingleDrawing(
+async function evaluateWithGemini(
+  prompt: string,
+  reference: { base64: string; mimeType: string },
+  drawingBase64: string,
+): Promise<string> {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(env.GEMINI_MODEL)}:generateContent`;
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-goog-api-key': env.GEMINI_API_KEY!,
+    },
+    signal: AbortSignal.timeout(env.AI_JUDGE_TIMEOUT_MS),
+    body: JSON.stringify({
+      contents: [
+        {
+          parts: [
+            { text: prompt },
+            { inline_data: { mime_type: reference.mimeType, data: reference.base64 } },
+            { inline_data: { mime_type: 'image/png', data: drawingBase64 } },
+          ],
+        },
+      ],
+      generationConfig: {
+        responseMimeType: 'application/json',
+      },
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Gemini API returned HTTP ${response.status}`);
+  }
+
+  const body = (await response.json()) as {
+    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+  };
+  return body.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
+}
+
+async function evaluateWithOllama(
+  prompt: string,
   referenceBase64: string,
   drawingBase64: string,
-): Promise<{
-  similarityScore: number;
-  completenessScore: number;
-  creativityScore: number;
-  overallScore: number;
-  explanation: string;
-}> {
-  const prompt = [
-    'You are an impartial art competition judge.',
-    'Image 1 is the reference image. Image 2 is an anonymous competitor drawing.',
-    'Evaluate Image 2 against Image 1 on a 0-100 integer scale for:',
-    '1. similarity (how closely it resembles the reference)',
-    '2. completeness (how much of the reference is reproduced)',
-    '3. creativity (expressiveness and interpretation)',
-    'Respond ONLY with a JSON object containing keys: similarity, completeness, creativity, overall, explanation (1-2 sentences).',
-  ].join(' ');
-
+): Promise<string> {
   const response = await fetch(`${env.OLLAMA_BASE_URL}/api/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -102,7 +134,33 @@ async function evaluateSingleDrawing(
     message?: { content?: string };
     response?: string;
   };
-  const rawText = body.message?.content ?? body.response ?? '';
+  return body.message?.content ?? body.response ?? '';
+}
+
+async function evaluateSingleDrawing(
+  reference: { base64: string; mimeType: string },
+  drawingBase64: string,
+): Promise<{
+  similarityScore: number;
+  completenessScore: number;
+  creativityScore: number;
+  overallScore: number;
+  explanation: string;
+}> {
+  const prompt = [
+    'You are an impartial art competition judge.',
+    'Image 1 is the reference image. Image 2 is an anonymous competitor drawing.',
+    'Evaluate Image 2 against Image 1 on a 0-100 integer scale for:',
+    '1. similarity (how closely it resembles the reference)',
+    '2. completeness (how much of the reference is reproduced)',
+    '3. creativity (expressiveness and interpretation)',
+    'Respond ONLY with a JSON object containing keys: similarity, completeness, creativity, overall, explanation (1-2 sentences).',
+  ].join(' ');
+
+  const rawText = env.GEMINI_API_KEY
+    ? await evaluateWithGemini(prompt, reference, drawingBase64)
+    : await evaluateWithOllama(prompt, reference.base64, drawingBase64);
+
   const jsonMatch = /\{[\s\S]*\}/.exec(rawText);
   if (!jsonMatch) {
     throw new Error('AI model did not return valid JSON');
@@ -152,9 +210,10 @@ export async function triggerAiEvaluation(roomCode: string, hostId: string): Pro
     return current;
   }
 
+  const modelName = getActiveModelName();
   const runningState: AiJobState = {
     status: 'RUNNING',
-    modelName: env.OLLAMA_VISION_MODEL,
+    modelName,
     error: null,
   };
   aiJobs.set(key, runningState);
@@ -163,8 +222,8 @@ export async function triggerAiEvaluation(roomCode: string, hostId: string): Pro
   // Run asynchronously so the HTTP request does not block the main application
   void (async () => {
     try {
-      const refBase64 = await loadReferenceImageBase64(found.match.referenceImage);
-      if (!refBase64) {
+      const refData = await loadReferenceImageData(found.match.referenceImage);
+      if (!refData) {
         throw new Error('Reference image file is unavailable for AI evaluation');
       }
 
@@ -187,14 +246,14 @@ export async function triggerAiEvaluation(roomCode: string, hostId: string): Pro
               : runtimeStrokes.playerBStrokes;
 
         const drawingPng = renderStrokesToPngBuffer(strokes);
-        const scores = await evaluateSingleDrawing(refBase64, drawingPng.toString('base64'));
+        const scores = await evaluateSingleDrawing(refData, drawingPng.toString('base64'));
 
         await upsertAiEvaluation({
           matchId: found.match.id,
           userId: participant.userId,
           playerSlot: slot,
           ...scores,
-          modelName: env.OLLAMA_VISION_MODEL,
+          modelName,
         });
       };
 
@@ -204,17 +263,17 @@ export async function triggerAiEvaluation(roomCode: string, hostId: string): Pro
 
       aiJobs.set(key, {
         status: 'COMPLETED',
-        modelName: env.OLLAMA_VISION_MODEL,
+        modelName,
         error: null,
       });
       emitAiStatus(key, 'COMPLETED');
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Local AI service unavailable';
+      const message = error instanceof Error ? error.message : 'AI service unavailable';
       console.warn(`[AI Judge] Evaluation failed for ${key}: ${message}`);
       aiJobs.set(key, {
         status: 'UNAVAILABLE',
-        modelName: env.OLLAMA_VISION_MODEL,
-        error: `AI Judge unavailable (${message}). Make sure Ollama is running with model "${env.OLLAMA_VISION_MODEL}".`,
+        modelName,
+        error: `AI Judge unavailable (${message}).`,
       });
       emitAiStatus(key, 'UNAVAILABLE');
     }
