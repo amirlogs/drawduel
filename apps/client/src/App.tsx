@@ -33,7 +33,11 @@ function AppRouter() {
 
   if (pathname === '/login') {
     return (
-      <LoginPage onNavigateRegister={() => navigate('/register')} onSuccess={() => navigate('/')} />
+      <LoginPage
+        onNavigateRegister={() => navigate('/register')}
+        onSuccess={() => navigate('/')}
+        onGuestJoinRoom={(code) => navigate(`/room/${code}`)}
+      />
     );
   }
 

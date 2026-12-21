@@ -1,17 +1,20 @@
 import { useState, type FormEvent } from 'react';
-import { LoginSchema } from '@drawduel/shared';
+import { GuestPlaySchema, LoginSchema } from '@drawduel/shared';
 import { useAuth } from '../context/AuthContext';
 import { ApiError } from '../lib/api';
 
 interface LoginPageProps {
   onNavigateRegister: () => void;
   onSuccess: () => void;
+  onGuestJoinRoom?: (roomCode: string) => void;
 }
 
-export function LoginPage({ onNavigateRegister, onSuccess }: LoginPageProps) {
-  const { login } = useAuth();
+export function LoginPage({ onNavigateRegister, onSuccess, onGuestJoinRoom }: LoginPageProps) {
+  const { login, guestPlay } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [guestName, setGuestName] = useState('');
+  const [guestRoomCode, setGuestRoomCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -36,6 +39,34 @@ export function LoginPage({ onNavigateRegister, onSuccess }: LoginPageProps) {
       } else {
         setError('Unable to reach server. Please try again.');
       }
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleGuestPlay(event: FormEvent) {
+    event.preventDefault();
+    setError(null);
+
+    const parsed = GuestPlaySchema.safeParse({
+      displayName: guestName,
+      roomCode: guestRoomCode.trim() ? guestRoomCode : undefined,
+    });
+    if (!parsed.success) {
+      setError(parsed.error.issues[0]?.message ?? 'Enter a valid name and room code');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const data = await guestPlay(parsed.data);
+      if (data.room && onGuestJoinRoom) {
+        onGuestJoinRoom(data.room.roomCode);
+      } else {
+        onSuccess();
+      }
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Unable to join as guest');
     } finally {
       setSubmitting(false);
     }
@@ -115,6 +146,42 @@ export function LoginPage({ onNavigateRegister, onSuccess }: LoginPageProps) {
             Create one
           </button>
         </p>
+      </div>
+
+      {/* Quick Play as Guest (No Login Required for Players) */}
+      <div className="mt-4 rounded-2xl border border-slate-800 bg-slate-900/80 p-6 shadow-xl">
+        <h2 className="text-base font-semibold text-white">Quick Play as Player (No Login)</h2>
+        <p className="mt-1 text-xs text-slate-400">
+          Just enter your name and room code to start drawing right away.
+        </p>
+        <form onSubmit={handleGuestPlay} className="mt-4 space-y-3">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <input
+              type="text"
+              required
+              value={guestName}
+              onChange={(e) => setGuestName(e.target.value)}
+              placeholder="Your Name"
+              maxLength={24}
+              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-lime-400 focus:outline-none"
+            />
+            <input
+              type="text"
+              value={guestRoomCode}
+              onChange={(e) => setGuestRoomCode(e.target.value.toUpperCase())}
+              placeholder="Room Code (optional)"
+              maxLength={12}
+              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-sm uppercase text-white placeholder-slate-500 focus:border-lime-400 focus:outline-none"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={submitting}
+            className="w-full rounded-lg border border-lime-400/50 bg-lime-400/15 px-4 py-2 text-sm font-semibold text-lime-300 transition hover:bg-lime-400/25 disabled:opacity-50"
+          >
+            {submitting ? 'Joining...' : 'Play Now'}
+          </button>
+        </form>
       </div>
     </main>
   );

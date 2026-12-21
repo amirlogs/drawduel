@@ -7,6 +7,7 @@ import {
   type StrokeTool,
 } from '@drawduel/shared';
 import { DrawingCanvas } from '../components/DrawingCanvas';
+import { DoodleStickWaiting } from '../components/DoodleArt';
 import { MatchResultsPanel } from '../components/MatchResultsPanel';
 import { clientEnv } from '../config/env';
 import { useAuth } from '../context/AuthContext';
@@ -124,7 +125,7 @@ export function PlayerArenaPage({
           <div className="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/90 px-3 py-1.5 text-xs">
             <span
               className={`h-2 w-2 rounded-full ${
-                opponent?.connected ? 'bg-cyan-400' : 'bg-slate-500'
+                opponent?.connected ? 'bg-lime-400' : 'bg-slate-500'
               }`}
             />
             <span className="text-slate-300">
@@ -280,9 +281,9 @@ export function PlayerArenaPage({
                 <span
                   className={`h-2 w-2 rounded-full ${
                     room.status === 'RUNNING' && connected
-                      ? 'bg-cyan-400'
+                      ? 'bg-lime-400'
                       : room.status === 'PAUSED'
-                        ? 'bg-amber-400'
+                        ? 'bg-amber-300'
                         : 'bg-slate-400'
                   }`}
                 />
@@ -326,9 +327,10 @@ export function PlayerArenaPage({
                     className="max-h-full max-w-full object-contain"
                   />
                 ) : (
-                  <span className="text-center text-xs text-slate-500">
-                    Waiting for host to upload reference image
-                  </span>
+                  <div className="flex flex-col items-center gap-1 text-center text-xs text-slate-500">
+                    <DoodleStickWaiting className="h-12 w-12" />
+                    <span>Waiting for host doodle</span>
+                  </div>
                 )}
               </div>
             </div>
@@ -339,8 +341,8 @@ export function PlayerArenaPage({
                 <span className="font-medium text-white">
                   {opponent ? opponent.username : 'Waiting for opponent'}
                 </span>
-                <span className="flex items-center gap-1.5 text-cyan-400">
-                  <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
+                <span className="flex items-center gap-1.5 text-lime-400">
+                  <span className="h-1.5 w-1.5 rounded-full bg-lime-400" />
                   {opponent?.connected ? 'Live' : 'Offline'}
                 </span>
               </div>
@@ -372,7 +374,7 @@ export function PlayerArenaPage({
                 </div>
                 <div className="flex justify-between">
                   <dt className="text-slate-400">Opponent Status</dt>
-                  <dd className={opponent?.connected ? 'text-cyan-400' : 'text-slate-500'}>
+                  <dd className={opponent?.connected ? 'text-lime-400' : 'text-slate-500'}>
                     {opponent ? (opponent.connected ? 'Active' : 'Disconnected') : 'Empty slot'}
                   </dd>
                 </div>

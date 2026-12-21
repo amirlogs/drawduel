@@ -1,5 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
-import type { LoginInput, PublicUser, RegisterInput } from '@drawduel/shared';
+import type {
+  GuestPlayInput,
+  LoginInput,
+  PublicUser,
+  RegisterInput,
+  RoomState,
+} from '@drawduel/shared';
 import { authApi } from '../lib/api';
 
 interface AuthContextValue {
@@ -7,6 +13,7 @@ interface AuthContextValue {
   isLoading: boolean;
   login: (input: LoginInput) => Promise<PublicUser>;
   register: (input: RegisterInput) => Promise<PublicUser>;
+  guestPlay: (input: GuestPlayInput) => Promise<{ user: PublicUser; room: RoomState | null }>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
 }
@@ -49,8 +56,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   }, []);
 
+  const guestPlay = useCallback(async (input: GuestPlayInput) => {
+    const data = await authApi.guestPlay(input);
+    setUser(data.user);
+    return data;
+  }, []);
+
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, register, logout, refreshUser }}>
+    <AuthContext.Provider
+      value={{ user, isLoading, login, register, guestPlay, logout, refreshUser }}
+    >
       {children}
     </AuthContext.Provider>
   );

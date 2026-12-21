@@ -4,6 +4,11 @@ import { clientEnv } from '../config/env';
 import { useAuth } from '../context/AuthContext';
 import { ApiError, roomApi } from '../lib/api';
 import { DrawingCanvas } from '../components/DrawingCanvas';
+import {
+  DOODLE_PRESETS,
+  DoodleStickWaiting,
+  renderDoodlePresetToPngDataUrl,
+} from '../components/DoodleArt';
 import { MatchResultsPanel } from '../components/MatchResultsPanel';
 
 interface HostDashboardPageProps {
@@ -75,6 +80,22 @@ export function HostDashboardPage({
     reader.readAsDataURL(file);
   }
 
+  async function handleSelectDoodlePreset(presetId: string) {
+    const preset = DOODLE_PRESETS.find((p) => p.id === presetId);
+    if (!preset) return;
+    setError(null);
+    setBusy(true);
+    try {
+      const dataUrl = await renderDoodlePresetToPngDataUrl(preset);
+      const data = await roomApi.uploadReferenceImage(room.roomCode, dataUrl);
+      onRoomUpdated(data.room);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Failed to load doodle preset');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function handleCopyCode() {
     await navigator.clipboard?.writeText(room.roomCode).catch(() => {});
     setCopied(true);
@@ -133,13 +154,13 @@ export function HostDashboardPage({
           <span
             className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold ${
               room.status === 'RUNNING'
-                ? 'border-cyan-500/40 bg-cyan-500/10 text-cyan-300'
+                ? 'border-lime-400/40 bg-lime-400/10 text-lime-300'
                 : 'border-slate-700 bg-slate-900 text-slate-300'
             }`}
           >
             <span
               className={`h-1.5 w-1.5 rounded-full ${
-                room.status === 'RUNNING' ? 'bg-cyan-400' : 'bg-slate-400'
+                room.status === 'RUNNING' ? 'bg-lime-400' : 'bg-slate-400'
               }`}
             />
             {room.status}
@@ -236,6 +257,28 @@ export function HostDashboardPage({
               ⇄ {room.referenceImage ? 'Change image' : 'Upload reference'}
             </button>
 
+            <select
+              aria-label="Pick quick doodle"
+              disabled={!canEditSetup || busy}
+              defaultValue=""
+              onChange={(e) => {
+                if (e.target.value) {
+                  void handleSelectDoodlePreset(e.target.value);
+                  e.target.value = '';
+                }
+              }}
+              className="rounded-lg border border-amber-300/40 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-amber-200 disabled:opacity-40"
+            >
+              <option value="" disabled>
+                ★ Quick Doodle...
+              </option>
+              {DOODLE_PRESETS.map((preset) => (
+                <option key={preset.id} value={preset.id}>
+                  {preset.label}
+                </option>
+              ))}
+            </select>
+
             <button
               type="button"
               disabled={busy}
@@ -255,7 +298,10 @@ export function HostDashboardPage({
                 className="max-h-full max-w-full object-contain"
               />
             ) : (
-              <span className="text-center text-xs text-slate-500">Upload a reference image</span>
+              <div className="flex flex-col items-center gap-1 text-center text-xs text-slate-500">
+                <DoodleStickWaiting className="h-12 w-12" />
+                <span>Pick a doodle or upload</span>
+              </div>
             )}
           </div>
 

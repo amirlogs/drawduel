@@ -51,6 +51,23 @@ export const LoginSchema = z.object({
   password: z.string().min(1, 'Password is required').max(128),
 });
 
+export const GuestPlaySchema = z.object({
+  displayName: z
+    .string()
+    .trim()
+    .min(2, 'Name must be at least 2 characters')
+    .max(24, 'Name must be at most 24 characters')
+    .regex(/^[a-zA-Z0-9 _-]+$/, 'Name may only contain letters, numbers, spaces, _ and -'),
+  roomCode: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .min(4)
+    .max(12)
+    .regex(/^[A-Z0-9]+$/, 'Room code must be uppercase alphanumeric')
+    .optional(),
+});
+
 export const PublicUserSchema = z.object({
   id: z.string().uuid(),
   username: z.string(),

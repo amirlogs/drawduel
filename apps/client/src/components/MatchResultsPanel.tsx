@@ -3,6 +3,7 @@ import type { MatchResultsSummary, RoomState, VoteType } from '@drawduel/shared'
 import { useAuth } from '../context/AuthContext';
 import { ApiError, roomApi } from '../lib/api';
 import { DrawingCanvas } from './DrawingCanvas';
+import { DoodleTrophy } from './DoodleArt';
 
 interface MatchResultsPanelProps {
   room: RoomState;
@@ -87,11 +88,14 @@ export function MatchResultsPanel({ room, aiRevision = 0, onBackToLobby }: Match
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-800 bg-[#121521] p-5">
-        <div>
-          <span className="inline-block rounded-full border border-violet-500/40 bg-violet-500/10 px-3 py-1 text-xs font-medium text-violet-300">
-            Match Completed · Voting {results?.votingStatus ?? room.votingStatus}
-          </span>
-          <h2 className="mt-2 text-2xl font-bold text-white">{winnerLabel}</h2>
+        <div className="flex items-center gap-4">
+          <DoodleTrophy className="h-12 w-12 shrink-0" />
+          <div>
+            <span className="inline-block rounded-full border border-violet-500/40 bg-violet-500/10 px-3 py-1 text-xs font-medium text-violet-300">
+              Match Completed · Voting {results?.votingStatus ?? room.votingStatus}
+            </span>
+            <h2 className="mt-2 text-2xl font-bold text-white">{winnerLabel}</h2>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -205,7 +209,7 @@ export function MatchResultsPanel({ room, aiRevision = 0, onBackToLobby }: Match
       <div className="rounded-xl border border-slate-800 bg-[#121521] p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <span className="inline-block rounded-full border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-0.5 text-[11px] font-medium text-cyan-300">
+            <span className="inline-block rounded-full border border-amber-300/40 bg-amber-300/10 px-2.5 py-0.5 text-[11px] font-medium text-amber-200">
               AI Vision Judge · {results?.aiJudge.modelName ?? 'Local Ollama'}
             </span>
             <h3 className="mt-2 text-lg font-semibold text-white">
@@ -221,7 +225,7 @@ export function MatchResultsPanel({ room, aiRevision = 0, onBackToLobby }: Match
               type="button"
               disabled={busy || results?.aiJudge.status === 'RUNNING'}
               onClick={() => void handleRunAiJudge()}
-              className="rounded-lg bg-cyan-700 px-4 py-2 text-xs font-semibold text-white hover:bg-cyan-600 disabled:opacity-50"
+              className="rounded-lg bg-violet-600 px-4 py-2 text-xs font-semibold text-white hover:bg-violet-500 disabled:opacity-50"
             >
               {results?.aiJudge.status === 'RUNNING' ? 'Evaluating...' : 'Run AI Judge'}
             </button>
@@ -248,7 +252,7 @@ export function MatchResultsPanel({ room, aiRevision = 0, onBackToLobby }: Match
                   <span className="font-semibold text-indigo-400">
                     {item.label} {item.name ? `· ${item.name}` : ''}
                   </span>
-                  <span className="font-mono text-base font-bold text-cyan-300">
+                  <span className="font-mono text-base font-bold text-amber-300">
                     {item.ai ? `${item.ai.overallScore}/100` : '—'}
                   </span>
                 </div>

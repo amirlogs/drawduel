@@ -4,6 +4,7 @@ import type {
   CreateRoomSchema,
   DrawActionPayloadSchema,
   DrawStrokePayloadSchema,
+  GuestPlaySchema,
   JoinRoomSocketSchema,
   LoginSchema,
   MatchStatusSchema,
@@ -28,6 +29,7 @@ export type VoteType = z.infer<typeof VoteTypeSchema>;
 export type StrokeTool = z.infer<typeof StrokeToolSchema>;
 export type RegisterInput = z.infer<typeof RegisterSchema>;
 export type LoginInput = z.infer<typeof LoginSchema>;
+export type GuestPlayInput = z.infer<typeof GuestPlaySchema>;
 export type PublicUser = z.infer<typeof PublicUserSchema>;
 export type CreateRoomInput = z.infer<typeof CreateRoomSchema>;
 export type UpdateDurationInput = z.infer<typeof UpdateDurationSchema>;

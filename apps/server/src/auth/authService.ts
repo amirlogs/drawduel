@@ -1,4 +1,5 @@
-import type { LoginInput, PublicUser, RegisterInput } from '@drawduel/shared';
+import { randomBytes, randomUUID } from 'node:crypto';
+import type { GuestPlayInput, LoginInput, PublicUser, RegisterInput } from '@drawduel/shared';
 import {
   createSession,
   deleteSessionByToken,
@@ -85,5 +86,28 @@ export async function getAuthenticatedUser(rawToken: string): Promise<{
   return {
     user: toPublicUser(session.user),
     sessionId: session.sessionId,
+  };
+}
+
+export async function createGuestPlayerSession(input: GuestPlayInput): Promise<AuthSessionResult> {
+  const baseName = input.displayName.replace(/\s+/g, '_').slice(0, 20) || 'Player';
+  const suffix = randomBytes(3).toString('hex');
+  const uniqueUsername = `${baseName}_${suffix}`.slice(0, 32);
+  const guestEmail = `guest_${randomUUID()}@guest.drawduel.local`;
+  const passwordHash = await hashPassword(randomBytes(24).toString('hex'));
+
+  const created = await createUser({
+    username: uniqueUsername,
+    email: guestEmail,
+    passwordHash,
+    role: 'PLAYER',
+  });
+
+  const session = await createSession(created.id);
+
+  return {
+    user: toPublicUser(created),
+    rawToken: session.rawToken,
+    expiresAt: session.expiresAt,
   };
 }

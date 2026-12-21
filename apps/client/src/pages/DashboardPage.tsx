@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { MATCH_TIMING, RoomCodeSchema, type MatchHistoryEntry } from '@drawduel/shared';
+import { DoodleMascot, DoodleSparkle } from '../components/DoodleArt';
 import { useAuth } from '../context/AuthContext';
 import { ApiError, matchesApi, roomApi } from '../lib/api';
 
@@ -84,16 +85,20 @@ export function DashboardPage({ onEnterRoom }: DashboardPageProps) {
     <main className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center px-6 py-12">
       <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-8 shadow-xl">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-6">
-          <div>
-            <span className="inline-block rounded-full border border-indigo-500/40 bg-indigo-500/10 px-3 py-1 text-xs font-medium text-indigo-300">
-              DrawDuel Lobby
-            </span>
-            <h1 className="mt-3 text-3xl font-bold tracking-tight text-white">
-              Welcome, {user.username}
-            </h1>
-            <p className="mt-1 text-sm text-slate-400">
-              {user.email} · <span className="font-semibold text-violet-300">{user.role}</span>
-            </p>
+          <div className="flex items-center gap-4">
+            <DoodleMascot className="h-14 w-14 shrink-0" />
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/40 bg-amber-300/10 px-3 py-1 text-xs font-medium text-amber-200">
+                <DoodleSparkle className="h-3.5 w-3.5" />
+                DrawDuel Lobby
+              </span>
+              <h1 className="mt-2 text-3xl font-bold tracking-tight text-white">
+                Welcome, {user.username}
+              </h1>
+              <p className="mt-1 text-sm text-slate-400">
+                {user.email} · <span className="font-semibold text-violet-300">{user.role}</span>
+              </p>
+            </div>
           </div>
 
           <button

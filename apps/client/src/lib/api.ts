@@ -1,5 +1,6 @@
 import type {
   CastVoteInput,
+  GuestPlayInput,
   LoginInput,
   MatchHistoryEntry,
   MatchResultsSummary,
@@ -105,6 +106,11 @@ export const authApi = {
   logout: () =>
     apiRequest<{ message: string }>('/api/auth/logout', {
       method: 'POST',
+    }),
+  guestPlay: (input: GuestPlayInput) =>
+    apiRequest<{ user: PublicUser; room: RoomState | null }>('/api/auth/guest', {
+      method: 'POST',
+      body: JSON.stringify(input),
     }),
 };
 

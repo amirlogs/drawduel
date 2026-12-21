@@ -1,4 +1,12 @@
+function resolveBackendUrl(envValue: string | undefined): string {
+  if (typeof window !== 'undefined' && window.location.hostname) {
+    const protocol = window.location.protocol === 'https:' ? 'https:' : 'http:';
+    return `${protocol}//${window.location.hostname}:4000`;
+  }
+  return envValue || 'http://localhost:4000';
+}
+
 export const clientEnv = {
-  apiUrl: import.meta.env.VITE_API_URL || 'http://localhost:4000',
-  socketUrl: import.meta.env.VITE_SOCKET_URL || 'http://localhost:4000',
+  apiUrl: resolveBackendUrl(import.meta.env.VITE_API_URL),
+  socketUrl: resolveBackendUrl(import.meta.env.VITE_SOCKET_URL),
 } as const;
