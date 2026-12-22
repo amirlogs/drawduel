@@ -48,7 +48,8 @@ export async function verifyGoogleIdToken(credential: string): Promise<VerifiedG
       audience: env.GOOGLE_CLIENT_ID,
     });
     payload = ticket.getPayload();
-  } catch {
+  } catch (err) {
+    console.warn('[Google Auth] verifyIdToken failed:', err instanceof Error ? err.message : err);
     throw new AppError(401, 'INVALID_GOOGLE_TOKEN', 'Invalid or expired Google ID token');
   }
 

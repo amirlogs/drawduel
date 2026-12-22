@@ -313,25 +313,19 @@ describe('Phase 2 room management, match lifecycle, and voting', () => {
     mockVotes.length = 0;
   });
 
-  it('allows HOST to create room, players to join A/B, and rejects 3rd player', async () => {
-    const host = await createAgentWithUser(app, 'host_user', 'host@example.com', 'HOST');
+  it('allows any logged-in user to create a room as its host, players to join A/B, and rejects 3rd player', async () => {
+    const host = await createAgentWithUser(app, 'host_user', 'host@example.com');
     const p1 = await createAgentWithUser(app, 'player_a', 'pa@example.com');
     const p2 = await createAgentWithUser(app, 'player_b', 'pb@example.com');
     const p3 = await createAgentWithUser(app, 'player_c', 'pc@example.com');
 
-    // Player cannot create room
-    const playerCreate = await p1.agent
-      .post('/api/rooms')
-      .set('X-CSRF-Token', p1.csrfToken)
-      .send({});
-    expect(playerCreate.status).toBe(403);
-
-    // Host creates room
+    // Creator becomes room host/admin
     const createRes = await host.agent
       .post('/api/rooms')
       .set('X-CSRF-Token', host.csrfToken)
       .send({ duration: 60 });
     expect(createRes.status).toBe(201);
+    expect(createRes.body.data.room.hostId).toBe(host.userId);
     const roomCode = createRes.body.data.room.roomCode as string;
 
     // Player A joins

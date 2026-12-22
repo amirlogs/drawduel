@@ -145,7 +145,7 @@ vi.mock('../rooms/roomRepository.js', () => ({
   findMatchByCode: async (roomCode: string) => {
     for (const match of mockMatches.values()) {
       if (match.roomCode === roomCode.toUpperCase()) {
-        return { match, hostUsername: mockUsers.get(match.hostId)!.username };
+        return { match, hostUsername: mockUsers.get(match.hostId)?.username ?? 'other_host' };
       }
     }
     return null;
@@ -252,7 +252,7 @@ describe('Phase 3: Redis caching and AI Judge', () => {
     expect(third.headers['x-cache']).toBe('MISS');
   });
 
-  it('enforces HOST-only authorization on /api/rooms/:roomCode/ai-judge and handles unavailable AI gracefully', async () => {
+  it('enforces room-host authorization on /api/rooms/:roomCode/ai-judge and handles unavailable AI gracefully', async () => {
     const agent = request.agent(app);
     const csrfRes = await agent.get('/api/auth/csrf');
     const csrfToken = csrfRes.body.data.csrfToken as string;
@@ -277,7 +277,7 @@ describe('Phase 3: Redis caching and AI Judge', () => {
     mockMatches.set('m2', {
       id: randomUUID(),
       roomCode: 'AI1001',
-      hostId: userId,
+      hostId: randomUUID(), // owned by a different user
       status: 'COMPLETED',
       votingStatus: 'CLOSED',
       referenceImage: null,
@@ -287,14 +287,14 @@ describe('Phase 3: Redis caching and AI Judge', () => {
       createdAt: new Date(),
     });
 
-    // PLAYER role is rejected
+    // Non-host user is rejected
     const forbiddenRes = await agent
       .post('/api/rooms/AI1001/ai-judge')
       .set('X-CSRF-Token', csrfToken);
     expect(forbiddenRes.status).toBe(403);
 
-    // Promote to HOST
-    mockUsers.get(userId)!.role = 'HOST';
+    // Room creator (hostId === userId) is authorized
+    mockMatches.get('m2')!.hostId = userId;
     const acceptedRes = await agent
       .post('/api/rooms/AI1001/ai-judge')
       .set('X-CSRF-Token', csrfToken);
