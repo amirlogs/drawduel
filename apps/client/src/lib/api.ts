@@ -1,11 +1,8 @@
 import type {
   CastVoteInput,
-  GuestPlayInput,
-  LoginInput,
   MatchHistoryEntry,
   MatchResultsSummary,
   PublicUser,
-  RegisterInput,
   RoomState,
 } from '@drawduel/shared';
 import { clientEnv } from '../config/env';
@@ -93,24 +90,14 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
 
 export const authApi = {
   getMe: () => apiRequest<{ user: PublicUser }>('/api/auth/me'),
-  login: (input: LoginInput) =>
-    apiRequest<{ user: PublicUser }>('/api/auth/login', {
+  googleLogin: (credential: string) =>
+    apiRequest<{ user: PublicUser }>('/api/auth/google', {
       method: 'POST',
-      body: JSON.stringify(input),
-    }),
-  register: (input: RegisterInput) =>
-    apiRequest<{ user: PublicUser }>('/api/auth/register', {
-      method: 'POST',
-      body: JSON.stringify(input),
+      body: JSON.stringify({ credential }),
     }),
   logout: () =>
     apiRequest<{ message: string }>('/api/auth/logout', {
       method: 'POST',
-    }),
-  guestPlay: (input: GuestPlayInput) =>
-    apiRequest<{ user: PublicUser; room: RoomState | null }>('/api/auth/guest', {
-      method: 'POST',
-      body: JSON.stringify(input),
     }),
 };
 

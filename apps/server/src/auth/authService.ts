@@ -1,5 +1,7 @@
-import { randomBytes, randomUUID } from 'node:crypto';
-import type { GuestPlayInput, LoginInput, PublicUser, RegisterInput } from '@drawduel/shared';
+import { randomBytes } from 'node:crypto';
+import { OAuth2Client } from 'google-auth-library';
+import type { PublicUser } from '@drawduel/shared';
+import { env } from '../config/env.js';
 import {
   createSession,
   deleteSessionByToken,
@@ -8,11 +10,12 @@ import {
 import {
   createUser,
   findUserByEmail,
+  findUserByGoogleSub,
   findUserByUsername,
+  linkGoogleSub,
   toPublicUser,
 } from '../users/userRepository.js';
 import { AppError } from '../utils/errors.js';
-import { hashPassword, verifyPassword } from '../utils/password.js';
 
 export interface AuthSessionResult {
   user: PublicUser;
@@ -20,43 +23,113 @@ export interface AuthSessionResult {
   expiresAt: Date;
 }
 
-export async function registerUser(input: RegisterInput): Promise<AuthSessionResult> {
-  const existingEmail = await findUserByEmail(input.email);
-  if (existingEmail) {
-    throw new AppError(409, 'EMAIL_EXISTS', 'An account with this email already exists');
+const VALID_GOOGLE_ISSUERS = new Set(['accounts.google.com', 'https://accounts.google.com']);
+const oauthClient = new OAuth2Client();
+
+export interface VerifiedGoogleIdentity {
+  sub: string;
+  email: string;
+  name?: string;
+}
+
+export async function verifyGoogleIdToken(credential: string): Promise<VerifiedGoogleIdentity> {
+  if (!env.GOOGLE_CLIENT_ID) {
+    throw new AppError(
+      503,
+      'GOOGLE_AUTH_NOT_CONFIGURED',
+      'Google Sign-In is not configured on the server',
+    );
   }
 
-  const existingUsername = await findUserByUsername(input.username);
-  if (existingUsername) {
-    throw new AppError(409, 'USERNAME_EXISTS', 'This username is already taken');
+  let payload;
+  try {
+    const ticket = await oauthClient.verifyIdToken({
+      idToken: credential,
+      audience: env.GOOGLE_CLIENT_ID,
+    });
+    payload = ticket.getPayload();
+  } catch {
+    throw new AppError(401, 'INVALID_GOOGLE_TOKEN', 'Invalid or expired Google ID token');
   }
 
-  const passwordHash = await hashPassword(input.password);
-  const created = await createUser({
-    username: input.username,
-    email: input.email,
-    passwordHash,
-    role: 'PLAYER',
-  });
+  if (!payload || !payload.sub || !payload.email) {
+    throw new AppError(401, 'INVALID_GOOGLE_TOKEN', 'Google token is missing required claims');
+  }
 
-  const session = await createSession(created.id);
+  if (!payload.iss || !VALID_GOOGLE_ISSUERS.has(payload.iss)) {
+    throw new AppError(401, 'INVALID_GOOGLE_ISSUER', 'Untrusted Google token issuer');
+  }
+
+  if (payload.aud !== env.GOOGLE_CLIENT_ID) {
+    throw new AppError(401, 'INVALID_GOOGLE_AUDIENCE', 'Google token audience mismatch');
+  }
+
+  if (payload.email_verified !== true) {
+    throw new AppError(
+      403,
+      'EMAIL_NOT_VERIFIED',
+      'Your Google account email must be verified to sign in',
+    );
+  }
 
   return {
-    user: toPublicUser(created),
-    rawToken: session.rawToken,
-    expiresAt: session.expiresAt,
+    sub: payload.sub,
+    email: payload.email.toLowerCase(),
+    ...(payload.name ? { name: payload.name } : {}),
   };
 }
 
-export async function loginUser(input: LoginInput): Promise<AuthSessionResult> {
-  const user = await findUserByEmail(input.email);
-  if (!user) {
-    throw new AppError(401, 'INVALID_CREDENTIALS', 'Invalid email or password');
+async function generateUniqueUsername(rawName: string | undefined, email: string): Promise<string> {
+  const baseSource = rawName || email.split('@')[0] || 'player';
+  const sanitized = baseSource
+    .trim()
+    .replace(/[^a-zA-Z0-9_-]/g, '_')
+    .replace(/_+/g, '_')
+    .slice(0, 24);
+  const base = sanitized.length >= 3 ? sanitized : `player_${sanitized}`;
+
+  const existing = await findUserByUsername(base);
+  if (!existing) {
+    return base;
   }
 
-  const validPassword = await verifyPassword(input.password, user.passwordHash);
-  if (!validPassword) {
-    throw new AppError(401, 'INVALID_CREDENTIALS', 'Invalid email or password');
+  for (let i = 0; i < 5; i += 1) {
+    const candidate = `${base.slice(0, 25)}_${randomBytes(3).toString('hex')}`;
+    if (!(await findUserByUsername(candidate))) {
+      return candidate;
+    }
+  }
+
+  return `player_${randomBytes(5).toString('hex')}`;
+}
+
+export async function authenticateWithGoogle(credential: string): Promise<AuthSessionResult> {
+  const identity = await verifyGoogleIdToken(credential);
+
+  let user = await findUserByGoogleSub(identity.sub);
+
+  if (!user) {
+    const existingByEmail = await findUserByEmail(identity.email);
+    if (existingByEmail) {
+      if (existingByEmail.googleSub && existingByEmail.googleSub !== identity.sub) {
+        throw new AppError(
+          409,
+          'GOOGLE_ACCOUNT_CONFLICT',
+          'This email is already linked to a different Google account',
+        );
+      }
+      // Preserve existing user's role (including HOST) when linking Google identity
+      user = await linkGoogleSub(existingByEmail.id, identity.sub);
+    } else {
+      const username = await generateUniqueUsername(identity.name, identity.email);
+      user = await createUser({
+        username,
+        email: identity.email,
+        googleSub: identity.sub,
+        passwordHash: null,
+        role: 'PLAYER',
+      });
+    }
   }
 
   const session = await createSession(user.id);
@@ -86,28 +159,5 @@ export async function getAuthenticatedUser(rawToken: string): Promise<{
   return {
     user: toPublicUser(session.user),
     sessionId: session.sessionId,
-  };
-}
-
-export async function createGuestPlayerSession(input: GuestPlayInput): Promise<AuthSessionResult> {
-  const baseName = input.displayName.replace(/\s+/g, '_').slice(0, 20) || 'Player';
-  const suffix = randomBytes(3).toString('hex');
-  const uniqueUsername = `${baseName}_${suffix}`.slice(0, 32);
-  const guestEmail = `guest_${randomUUID()}@guest.drawduel.local`;
-  const passwordHash = await hashPassword(randomBytes(24).toString('hex'));
-
-  const created = await createUser({
-    username: uniqueUsername,
-    email: guestEmail,
-    passwordHash,
-    role: 'PLAYER',
-  });
-
-  const session = await createSession(created.id);
-
-  return {
-    user: toPublicUser(created),
-    rawToken: session.rawToken,
-    expiresAt: session.expiresAt,
   };
 }

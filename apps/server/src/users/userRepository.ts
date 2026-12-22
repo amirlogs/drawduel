@@ -26,15 +26,34 @@ export async function findUserByEmail(email: string): Promise<UserRecord | null>
   return user ?? null;
 }
 
+export async function findUserByGoogleSub(googleSub: string): Promise<UserRecord | null> {
+  const [user] = await db.select().from(users).where(eq(users.googleSub, googleSub)).limit(1);
+  return user ?? null;
+}
+
 export async function findUserByUsername(username: string): Promise<UserRecord | null> {
   const [user] = await db.select().from(users).where(eq(users.username, username)).limit(1);
   return user ?? null;
 }
 
+export async function linkGoogleSub(userId: string, googleSub: string): Promise<UserRecord> {
+  const [updated] = await db
+    .update(users)
+    .set({ googleSub, updatedAt: new Date() })
+    .where(eq(users.id, userId))
+    .returning();
+
+  if (!updated) {
+    throw new Error('Failed to link Google subject to user');
+  }
+  return updated;
+}
+
 export async function createUser(input: {
   username: string;
   email: string;
-  passwordHash: string;
+  googleSub?: string | null;
+  passwordHash?: string | null;
   role?: UserRole;
 }): Promise<UserRecord> {
   const [created] = await db
@@ -42,7 +61,8 @@ export async function createUser(input: {
     .values({
       username: input.username,
       email: input.email,
-      passwordHash: input.passwordHash,
+      googleSub: input.googleSub ?? null,
+      passwordHash: input.passwordHash ?? null,
       role: input.role ?? 'PLAYER',
     })
     .returning();

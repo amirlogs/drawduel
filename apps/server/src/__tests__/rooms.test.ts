@@ -64,6 +64,26 @@ const mockParticipants: MockParticipant[] = [];
 const mockDrawings = new Map<string, StoredStroke[]>();
 const mockVotes: MockVote[] = [];
 
+const { mockVerifyIdToken } = vi.hoisted(() => ({
+  mockVerifyIdToken: vi.fn(),
+}));
+
+vi.mock('google-auth-library', () => ({
+  OAuth2Client: class {
+    verifyIdToken = mockVerifyIdToken;
+  },
+}));
+
+vi.mock('../config/env.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../config/env.js')>();
+  return {
+    env: {
+      ...actual.env,
+      GOOGLE_CLIENT_ID: 'test-google-client-id.apps.googleusercontent.com',
+    },
+  };
+});
+
 vi.mock('../cache/redis.js', () => ({
   redis: { status: 'end', connect: vi.fn(), get: vi.fn(), set: vi.fn(), del: vi.fn() },
   checkRedisHealth: vi.fn().mockResolvedValue('connected'),
@@ -102,6 +122,13 @@ vi.mock('../users/userRepository.js', () => ({
     }
     return null;
   },
+  findUserByGoogleSub: async (googleSub: string) => {
+    for (const user of mockUsers.values()) {
+      if ((user as MockUser & { googleSub?: string }).googleSub === googleSub) return user;
+    }
+    return null;
+  },
+  linkGoogleSub: async (userId: string) => mockUsers.get(userId)!,
   findUserByUsername: async (username: string) => {
     for (const user of mockUsers.values()) {
       if (user.username === username) return user;
@@ -251,12 +278,21 @@ async function createAgentWithUser(
   const csrfRes = await agent.get('/api/auth/csrf');
   const csrfToken = csrfRes.body.data.csrfToken as string;
 
-  const regRes = await agent.post('/api/auth/register').set('X-CSRF-Token', csrfToken).send({
-    username,
-    email,
-    password: 'Password123!',
-    confirmPassword: 'Password123!',
+  mockVerifyIdToken.mockResolvedValueOnce({
+    getPayload: () => ({
+      sub: `sub-${email}`,
+      email,
+      email_verified: true,
+      name: username,
+      aud: 'test-google-client-id.apps.googleusercontent.com',
+      iss: 'https://accounts.google.com',
+    }),
   });
+
+  const regRes = await agent
+    .post('/api/auth/google')
+    .set('X-CSRF-Token', csrfToken)
+    .send({ credential: `token-${email}` });
 
   const userId = regRes.body.data.user.id as string;
   if (role === 'HOST') {

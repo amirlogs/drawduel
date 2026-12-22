@@ -32,8 +32,20 @@ Key environment variables (see [`.env.example`](./.env.example) for all defaults
 - `HOST=0.0.0.0`, `PORT=4000`, `CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173`
 - `DATABASE_URL`, `REDIS_URL`, `CACHE_DEFAULT_TTL_SECONDS`, `CACHE_MATCH_HISTORY_TTL_SECONDS`
 - `SESSION_COOKIE_NAME`, `CSRF_COOKIE_NAME`, `SESSION_TTL_HOURS`, `COOKIE_SECURE`
+- `GOOGLE_CLIENT_ID`, `VITE_GOOGLE_CLIENT_ID` (Google Identity Services OAuth Web Client ID)
 - `OLLAMA_BASE_URL=http://localhost:11434`, `OLLAMA_VISION_MODEL=llava:7b`, `AI_JUDGE_TIMEOUT_MS=45000`
 - `VITE_API_URL`, `VITE_SOCKET_URL`
+
+## Google Sign-In Configuration
+
+DrawDuel uses **Google Identity Services (GIS)** as its only authentication method:
+
+1. In Google Cloud Console → **APIs & Services → Credentials**, create an **OAuth 2.0 Client ID** (Web application).
+2. Under **Authorized JavaScript origins**, add your local and LAN frontend origins (note: Google GIS requires `localhost` or HTTPS origins for browser popups, or configured LAN origins where supported):
+   - `http://localhost:5173`
+   - `http://127.0.0.1:5173`
+3. Set `GOOGLE_CLIENT_ID` and `VITE_GOOGLE_CLIENT_ID` in `.env` (never commit `.env` or client secrets).
+4. New Google accounts receive the `PLAYER` role by default. Existing `HOST` accounts retain their `HOST` role when signing in with Google using their matching verified email.
 
 ## Database & Redis Setup
 

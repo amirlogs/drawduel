@@ -9,4 +9,5 @@ function resolveBackendUrl(envValue: string | undefined): string {
 export const clientEnv = {
   apiUrl: resolveBackendUrl(import.meta.env.VITE_API_URL),
   socketUrl: resolveBackendUrl(import.meta.env.VITE_SOCKET_URL),
+  googleClientId: import.meta.env.VITE_GOOGLE_CLIENT_ID || '',
 } as const;

@@ -87,14 +87,16 @@ export function MatchResultsPanel({ room, aiRevision = 0, onBackToLobby }: Match
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border-2 border-slate-900 bg-white p-5 shadow-[4px_4px_0px_#111827]">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border-2 border-slate-900 bg-white p-5 shadow-[4px_4px_0px_#111827] dark:border-slate-700 dark:bg-[#1E1D24] dark:shadow-[4px_4px_0px_#000000]">
         <div className="flex items-center gap-4">
           <DoodleTrophy className="h-12 w-12 shrink-0" />
           <div>
             <span className="inline-block rounded-full border border-slate-900 bg-violet-100 px-3 py-0.5 text-xs font-bold text-violet-900">
               Match Completed · Voting {results?.votingStatus ?? room.votingStatus}
             </span>
-            <h2 className="mt-2 text-2xl font-bold text-slate-900">{winnerLabel}</h2>
+            <h2 className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
+              {winnerLabel}
+            </h2>
           </div>
         </div>
 
@@ -206,7 +208,7 @@ export function MatchResultsPanel({ room, aiRevision = 0, onBackToLobby }: Match
       </div>
 
       {/* AI Vision Judge Section (Strictly Separate from Human Votes) */}
-      <div className="rounded-2xl border-2 border-slate-900 bg-white p-5 shadow-[4px_4px_0px_#111827]">
+      <div className="rounded-2xl border-2 border-slate-900 bg-white p-5 shadow-[4px_4px_0px_#111827] dark:border-slate-700 dark:bg-[#1E1D24] dark:shadow-[4px_4px_0px_#000000]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <span className="inline-block rounded-full border border-slate-900 bg-amber-300 px-2.5 py-0.5 text-[11px] font-bold text-slate-900">

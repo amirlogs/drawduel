@@ -51,6 +51,10 @@ export const LoginSchema = z.object({
   password: z.string().min(1, 'Password is required').max(128),
 });
 
+export const GoogleAuthSchema = z.object({
+  credential: z.string().min(1, 'Google credential is required').max(8192),
+});
+
 export const GuestPlaySchema = z.object({
   displayName: z
     .string()

@@ -33,6 +33,26 @@ const mockUsers = new Map<string, MockUser>();
 const mockSessions = new Map<string, string>();
 const mockMatches = new Map<string, MockMatch>();
 
+const { mockVerifyIdToken } = vi.hoisted(() => ({
+  mockVerifyIdToken: vi.fn(),
+}));
+
+vi.mock('google-auth-library', () => ({
+  OAuth2Client: class {
+    verifyIdToken = mockVerifyIdToken;
+  },
+}));
+
+vi.mock('../config/env.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../config/env.js')>();
+  return {
+    env: {
+      ...actual.env,
+      GOOGLE_CLIENT_ID: 'test-google-client-id.apps.googleusercontent.com',
+    },
+  };
+});
+
 vi.mock('../cache/redis.js', () => ({
   redis: {
     status: 'ready',
@@ -70,6 +90,8 @@ vi.mock('../users/userRepository.js', () => ({
     }
     return null;
   },
+  findUserByGoogleSub: async () => null,
+  linkGoogleSub: async (userId: string) => mockUsers.get(userId)!,
   findUserByUsername: async (username: string) => {
     for (const user of mockUsers.values()) {
       if (user.username === username) return user;
@@ -180,12 +202,21 @@ describe('Phase 3: Redis caching and AI Judge', () => {
     const csrfRes = await agent.get('/api/auth/csrf');
     const csrfToken = csrfRes.body.data.csrfToken as string;
 
-    const regRes = await agent.post('/api/auth/register').set('X-CSRF-Token', csrfToken).send({
-      username: 'history_viewer',
-      email: 'hist@example.com',
-      password: 'Password123!',
-      confirmPassword: 'Password123!',
+    mockVerifyIdToken.mockResolvedValueOnce({
+      getPayload: () => ({
+        sub: 'sub-hist',
+        email: 'hist@example.com',
+        email_verified: true,
+        name: 'history_viewer',
+        aud: 'test-google-client-id.apps.googleusercontent.com',
+        iss: 'https://accounts.google.com',
+      }),
     });
+
+    const regRes = await agent
+      .post('/api/auth/google')
+      .set('X-CSRF-Token', csrfToken)
+      .send({ credential: 'hist-token' });
     const hostId = regRes.body.data.user.id as string;
 
     mockMatches.set('m1', {
@@ -226,12 +257,21 @@ describe('Phase 3: Redis caching and AI Judge', () => {
     const csrfRes = await agent.get('/api/auth/csrf');
     const csrfToken = csrfRes.body.data.csrfToken as string;
 
-    const regRes = await agent.post('/api/auth/register').set('X-CSRF-Token', csrfToken).send({
-      username: 'ai_host',
-      email: 'aihost@example.com',
-      password: 'Password123!',
-      confirmPassword: 'Password123!',
+    mockVerifyIdToken.mockResolvedValueOnce({
+      getPayload: () => ({
+        sub: 'sub-aihost',
+        email: 'aihost@example.com',
+        email_verified: true,
+        name: 'ai_host',
+        aud: 'test-google-client-id.apps.googleusercontent.com',
+        iss: 'https://accounts.google.com',
+      }),
     });
+
+    const regRes = await agent
+      .post('/api/auth/google')
+      .set('X-CSRF-Token', csrfToken)
+      .send({ credential: 'aihost-token' });
     const userId = regRes.body.data.user.id as string;
 
     mockMatches.set('m2', {

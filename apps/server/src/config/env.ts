@@ -32,6 +32,7 @@ const EnvSchema = z.object({
     .transform((val) => val === 'true'),
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(900_000),
   RATE_LIMIT_MAX_ATTEMPTS: z.coerce.number().int().positive().default(10),
+  GOOGLE_CLIENT_ID: z.string().trim().optional(),
 });
 
 const parsed = EnvSchema.safeParse(process.env);

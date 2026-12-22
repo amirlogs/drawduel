@@ -9,6 +9,7 @@ import {
 import { DrawingCanvas } from '../components/DrawingCanvas';
 import { DoodleMascot, DoodleStickWaiting } from '../components/DoodleArt';
 import { MatchResultsPanel } from '../components/MatchResultsPanel';
+import { ThemeToggleButton } from '../components/ThemeToggleButton';
 import { clientEnv } from '../config/env';
 import { useAuth } from '../context/AuthContext';
 import type { TypedSocket } from '../lib/socket';
@@ -94,19 +95,21 @@ export function PlayerArenaPage({
     : null;
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAF8F5] text-slate-900">
+    <div className="flex min-h-screen flex-col bg-[#FAF8F5] text-slate-900 dark:bg-[#141318] dark:text-slate-100">
       {/* Top Header Bar */}
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-slate-900 bg-white px-4 py-2.5">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-slate-900 bg-white px-4 py-2.5 dark:border-slate-700 dark:bg-[#1E1D24]">
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={onLeaveRoom}
             className="flex items-center gap-2 text-left hover:opacity-85"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl border-2 border-slate-900 bg-white shadow-[2px_2px_0px_#8b5cf6]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl border-2 border-slate-900 bg-white shadow-[2px_2px_0px_#8b5cf6] dark:border-slate-600">
               <DoodleMascot className="h-6 w-6" />
             </span>
-            <span className="text-base font-bold tracking-tight text-slate-900">DrawDuel</span>
+            <span className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
+              DrawDuel
+            </span>
           </button>
 
           <span className="rounded-xl border-2 border-slate-900 bg-[#FAF7F2] px-2.5 py-1 font-mono text-xs text-slate-700">
@@ -137,6 +140,7 @@ export function PlayerArenaPage({
             <span className="text-slate-500">⏱</span>
             <span>{formatTimer(remainingSeconds)}</span>
           </div>
+          <ThemeToggleButton />
         </div>
       </header>
 
@@ -149,7 +153,7 @@ export function PlayerArenaPage({
           {/* Left Primary Drawing Area */}
           <div className="flex flex-col gap-3">
             {/* Drawing Toolbar */}
-            <div className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-slate-900 bg-white px-3.5 py-2 shadow-[3px_3px_0px_#111827]">
+            <div className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-slate-900 bg-white px-3.5 py-2 shadow-[3px_3px_0px_#111827] dark:border-slate-700 dark:bg-[#1E1D24] dark:shadow-[3px_3px_0px_#000000]">
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
@@ -312,7 +316,7 @@ export function PlayerArenaPage({
           {/* Right Sidebar */}
           <aside className="flex flex-col gap-4">
             {/* Reference Image Card */}
-            <div className="rounded-2xl border-2 border-slate-900 bg-white p-3.5 shadow-[4px_4px_0px_#111827]">
+            <div className="rounded-2xl border-2 border-slate-900 bg-white p-3.5 shadow-[4px_4px_0px_#111827] dark:border-slate-700 dark:bg-[#1E1D24] dark:shadow-[4px_4px_0px_#000000]">
               <div className="mb-2.5 flex items-center justify-between text-xs">
                 <span className="font-bold uppercase tracking-wider text-slate-600">
                   Reference Image
@@ -336,7 +340,7 @@ export function PlayerArenaPage({
             </div>
 
             {/* Competitor Live Preview Card */}
-            <div className="rounded-2xl border-2 border-slate-900 bg-white p-3.5 shadow-[4px_4px_0px_#111827]">
+            <div className="rounded-2xl border-2 border-slate-900 bg-white p-3.5 shadow-[4px_4px_0px_#111827] dark:border-slate-700 dark:bg-[#1E1D24] dark:shadow-[4px_4px_0px_#000000]">
               <div className="mb-2.5 flex items-center justify-between text-xs">
                 <span className="font-bold text-slate-900">
                   {opponent ? opponent.username : 'Waiting for opponent'}
@@ -355,7 +359,7 @@ export function PlayerArenaPage({
             </div>
 
             {/* Match Info Card */}
-            <div className="rounded-2xl border-2 border-slate-900 bg-white p-3.5 text-xs shadow-[4px_4px_0px_#111827]">
+            <div className="rounded-2xl border-2 border-slate-900 bg-white p-3.5 text-xs shadow-[4px_4px_0px_#111827] dark:border-slate-700 dark:bg-[#1E1D24] dark:shadow-[4px_4px_0px_#000000]">
               <h3 className="mb-2.5 font-bold text-slate-900">Match Info</h3>
               <dl className="space-y-1.5">
                 <div className="flex justify-between">

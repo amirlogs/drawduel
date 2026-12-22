@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { MATCH_TIMING, RoomCodeSchema, type MatchHistoryEntry } from '@drawduel/shared';
 import { DoodleMascot, FloatingDoodles } from '../components/DoodleArt';
+import { ThemeToggleButton } from '../components/ThemeToggleButton';
 import { useAuth } from '../context/AuthContext';
 import { ApiError, matchesApi, roomApi } from '../lib/api';
 
@@ -88,38 +89,46 @@ export function DashboardPage({ onEnterRoom }: DashboardPageProps) {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center bg-[#FAF8F5] px-4 py-10 text-slate-900">
+    <div className="relative flex min-h-screen items-center justify-center bg-[#FAF8F5] px-4 py-10 text-slate-900 dark:bg-[#141318] dark:text-slate-100">
       <FloatingDoodles />
 
-      <main className="relative z-10 w-full max-w-3xl rounded-3xl border-2 border-slate-900 bg-white p-6 shadow-[6px_6px_0px_#111827] sm:p-8">
+      <main className="relative z-10 w-full max-w-3xl rounded-3xl border-2 border-slate-900 bg-white p-6 shadow-[6px_6px_0px_#111827] dark:border-slate-600 dark:bg-[#1E1D24] dark:shadow-[6px_6px_0px_#000000] sm:p-8">
         {/* Card Header */}
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-slate-900 bg-white shadow-[3px_3px_0px_#8b5cf6]">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-slate-900 bg-white shadow-[3px_3px_0px_#8b5cf6] dark:border-slate-600">
               <DoodleMascot className="h-9 w-9" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="text-2xl font-bold tracking-tight text-slate-900">DrawDuel</h1>
+                <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                  DrawDuel
+                </h1>
                 <span className="rounded-full border border-slate-900 bg-lime-300 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wide text-slate-900">
                   {user.role === 'HOST' ? 'HOST LOBBY' : 'PLAYER LOBBY'}
                 </span>
               </div>
-              <p className="mt-0.5 text-sm text-slate-600">
-                Welcome back, <span className="font-semibold text-slate-900">{user.username}</span>{' '}
+              <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-300">
+                Welcome back,{' '}
+                <span className="font-semibold text-slate-900 dark:text-white">
+                  {user.username}
+                </span>{' '}
                 · {user.email}
               </p>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleLogout}
-            disabled={loggingOut}
-            className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 transition hover:bg-slate-50 disabled:opacity-50"
-          >
-            {loggingOut ? 'Signing out...' : 'Sign out'}
-          </button>
+          <div className="flex items-center gap-2">
+            <ThemeToggleButton />
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={loggingOut}
+              className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-600 dark:bg-[#26242E] dark:text-slate-100 dark:hover:bg-[#312E3B]"
+            >
+              {loggingOut ? 'Signing out...' : 'Sign out'}
+            </button>
+          </div>
         </header>
 
         {error && (
@@ -132,13 +141,15 @@ export function DashboardPage({ onEnterRoom }: DashboardPageProps) {
         )}
 
         {/* Primary Competition Action Card */}
-        <section className="mt-6 rounded-2xl border border-slate-200 bg-[#FAF7F2] p-5 sm:p-6">
+        <section className="mt-6 rounded-2xl border border-slate-200 bg-[#FAF7F2] p-5 dark:border-slate-700 dark:bg-[#26242E] sm:p-6">
           {user.role === 'HOST' ? (
             <form onSubmit={handleCreateRoom} className="space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-bold text-slate-900">Start a New Doodle Duel</h2>
-                  <p className="mt-0.5 text-sm text-slate-600">
+                  <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                    Start a New Doodle Duel
+                  </h2>
+                  <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-300">
                     Pick a round timer and open a fresh 1v1 room for your players.
                   </p>
                 </div>
@@ -150,12 +161,12 @@ export function DashboardPage({ onEnterRoom }: DashboardPageProps) {
               <div>
                 <label
                   htmlFor="room-duration"
-                  className="block text-sm font-semibold text-slate-800"
+                  className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
                 >
                   Competition duration (seconds)
                 </label>
                 <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center">
-                  <div className="flex flex-1 items-center justify-between rounded-xl border-2 border-slate-900 bg-white px-3.5 py-2.5">
+                  <div className="flex flex-1 items-center justify-between rounded-xl border-2 border-slate-900 bg-white px-3.5 py-2.5 dark:border-slate-600 dark:bg-[#141318]">
                     <div className="flex flex-1 items-center gap-2.5">
                       <span className="text-slate-500" aria-hidden="true">
                         ⏱
@@ -167,10 +178,12 @@ export function DashboardPage({ onEnterRoom }: DashboardPageProps) {
                         max={MATCH_TIMING.MAX_DURATION_SECONDS}
                         value={duration}
                         onChange={(e) => setDuration(Number(e.target.value))}
-                        className="w-full bg-transparent font-mono text-sm font-semibold text-slate-900 focus:outline-none"
+                        className="w-full bg-transparent font-mono text-sm font-semibold text-slate-900 focus:outline-none dark:text-white"
                       />
                     </div>
-                    <span className="text-xs font-medium text-slate-500">sec</span>
+                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                      sec
+                    </span>
                   </div>
 
                   <button
@@ -187,8 +200,10 @@ export function DashboardPage({ onEnterRoom }: DashboardPageProps) {
             <form onSubmit={handleJoinRoom} className="space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-bold text-slate-900">Join a Doodle Duel</h2>
-                  <p className="mt-0.5 text-sm text-slate-600">
+                  <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                    Join a Doodle Duel
+                  </h2>
+                  <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-300">
                     Enter the room code shared by your host to join as Player A or Player B.
                   </p>
                 </div>
@@ -200,7 +215,7 @@ export function DashboardPage({ onEnterRoom }: DashboardPageProps) {
               <div>
                 <label
                   htmlFor="join-room-code"
-                  className="block text-sm font-semibold text-slate-800"
+                  className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
                 >
                   Room Code
                 </label>
@@ -212,7 +227,7 @@ export function DashboardPage({ onEnterRoom }: DashboardPageProps) {
                     onChange={(e) => setRoomCodeInput(e.target.value.toUpperCase())}
                     placeholder="e.g. DD8492"
                     maxLength={12}
-                    className="flex-1 rounded-xl border-2 border-slate-900 bg-white px-3.5 py-2.5 font-mono text-sm font-semibold uppercase tracking-widest text-slate-900 placeholder-slate-400 focus:outline-none"
+                    className="flex-1 rounded-xl border-2 border-slate-900 bg-white px-3.5 py-2.5 font-mono text-sm font-semibold uppercase tracking-widest text-slate-900 placeholder-slate-400 focus:outline-none dark:border-slate-600 dark:bg-[#141318] dark:text-white"
                   />
                   <button
                     type="submit"
@@ -230,14 +245,16 @@ export function DashboardPage({ onEnterRoom }: DashboardPageProps) {
         {/* Recent Completed Matches (Redis Cached) */}
         <section className="mt-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-slate-900">Recent Completed Matches</h2>
-            <span className="text-xs font-medium text-slate-500">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              Recent Completed Matches
+            </h2>
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
               {history.length > 0 ? `Last ${history.length} rounds` : 'No rounds yet'}
             </span>
           </div>
 
           {history.length === 0 ? (
-            <div className="mt-3 rounded-xl border border-dashed border-slate-300 bg-[#FAF7F2] px-4 py-6 text-center text-sm text-slate-500">
+            <div className="mt-3 rounded-xl border border-dashed border-slate-300 bg-[#FAF7F2] px-4 py-6 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-[#26242E] dark:text-slate-400">
               Completed matches will appear here once a round finishes.
             </div>
           ) : (
@@ -245,7 +262,7 @@ export function DashboardPage({ onEnterRoom }: DashboardPageProps) {
               {history.map((m, idx) => (
                 <li
                   key={m.roomCode}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-700 dark:bg-[#26242E]"
                 >
                   <div className="flex items-center gap-3">
                     <span
@@ -256,10 +273,10 @@ export function DashboardPage({ onEnterRoom }: DashboardPageProps) {
                       {m.roomCode}
                     </span>
                     <div>
-                      <div className="text-sm font-semibold text-slate-900">
+                      <div className="text-sm font-semibold text-slate-900 dark:text-white">
                         {m.playerAUsername ?? 'Player A'} vs {m.playerBUsername ?? 'Player B'}
                       </div>
-                      <div className="text-xs text-slate-500">
+                      <div className="text-xs text-slate-500 dark:text-slate-400">
                         Host: {m.hostUsername} · {m.duration}s
                       </div>
                     </div>
@@ -278,12 +295,12 @@ export function DashboardPage({ onEnterRoom }: DashboardPageProps) {
           )}
 
           {/* Cache Status & Refresh Footer */}
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
-            <div className="flex items-center gap-2 text-xs text-slate-600">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 dark:border-slate-700">
+            <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
               <span className="h-2.5 w-2.5 rounded-full border border-slate-900 bg-lime-400" />
               <span>
                 Redis cache:{' '}
-                <strong className="text-slate-900">
+                <strong className="text-slate-900 dark:text-white">
                   {cacheInfo ? `${cacheInfo.status} (TTL ${cacheInfo.ttlSeconds}s)` : 'Ready'}
                 </strong>
               </span>
@@ -292,7 +309,7 @@ export function DashboardPage({ onEnterRoom }: DashboardPageProps) {
             <button
               type="button"
               onClick={() => void loadHistory()}
-              className="rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-50"
+              className="rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-50 dark:border-slate-600 dark:bg-[#26242E] dark:text-slate-100 dark:hover:bg-[#312E3B]"
             >
               ↻ Refresh
             </button>

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
-import { RegisterPage } from './pages/RegisterPage';
 import { RoomPage } from './pages/RoomPage';
 
 function AppRouter() {
@@ -31,20 +31,8 @@ function AppRouter() {
     }
   }, [isLoading, user, pathname, navigate]);
 
-  if (pathname === '/login') {
-    return (
-      <LoginPage
-        onNavigateRegister={() => navigate('/register')}
-        onSuccess={() => navigate('/')}
-        onGuestJoinRoom={(code) => navigate(`/room/${code}`)}
-      />
-    );
-  }
-
-  if (pathname === '/register') {
-    return (
-      <RegisterPage onNavigateLogin={() => navigate('/login')} onSuccess={() => navigate('/')} />
-    );
+  if (pathname === '/login' || pathname === '/register') {
+    return <LoginPage onSuccess={() => navigate('/')} />;
   }
 
   const roomMatch = /^\/room\/([A-Za-z0-9]+)$/.exec(pathname);
@@ -66,9 +54,11 @@ function AppRouter() {
 
 export function App() {
   return (
-    <AuthProvider>
-      <AppRouter />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <AppRouter />
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 

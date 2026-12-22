@@ -1,20 +1,28 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
 
-describe('App authentication and lobby flow', () => {
+describe('App Google authentication and lobby flow', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
   beforeEach(() => {
     window.history.pushState(null, '', '/');
+    window.localStorage.clear();
+    document.documentElement.classList.remove('dark');
     vi.restoreAllMocks();
   });
 
-  it('shows authentication required when unauthenticated and navigates to sign in', async () => {
+  it('shows authentication required when unauthenticated and navigates to Google Sign-In', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue({
         ok: false,
         status: 401,
-        json: async () => ({ error: { code: 'UNAUTHORIZED', message: 'Authentication required' } }),
+        json: async () => ({
+          error: { code: 'UNAUTHORIZED', message: 'Authentication required' },
+        }),
       }),
     );
 
@@ -25,10 +33,10 @@ describe('App authentication and lobby flow', () => {
     });
 
     fireEvent.click(screen.getByRole('button', { name: 'Go to Sign In' }));
-    expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Sign in to DrawDuel' })).toBeInTheDocument();
   });
 
-  it('renders player lobby with join room form and supports logout', async () => {
+  it('renders player lobby with theme toggle and supports logout', async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
       if (url.endsWith('/api/auth/me')) {
@@ -74,6 +82,11 @@ describe('App authentication and lobby flow', () => {
       expect(screen.getByText('alice_draw')).toBeInTheDocument();
     });
     expect(screen.getByRole('button', { name: 'Join Room' })).toBeInTheDocument();
+
+    // Light mode by default, toggle to dark mode
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to dark mode' }));
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
 
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
 

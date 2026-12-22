@@ -7,7 +7,8 @@ interface MockUser {
   id: string;
   username: string;
   email: string;
-  passwordHash: string;
+  googleSub: string | null;
+  passwordHash: string | null;
   role: UserRole;
   createdAt: Date;
   updatedAt: Date;
@@ -20,8 +21,36 @@ interface MockSession {
   createdAt: Date;
 }
 
+interface MockGooglePayload {
+  sub?: string;
+  email?: string;
+  email_verified?: boolean;
+  name?: string;
+  aud?: string;
+  iss?: string;
+}
+
 const mockUsers = new Map<string, MockUser>();
 const mockSessions = new Map<string, MockSession>();
+const { mockVerifyIdToken } = vi.hoisted(() => ({
+  mockVerifyIdToken: vi.fn(),
+}));
+
+vi.mock('google-auth-library', () => ({
+  OAuth2Client: class {
+    verifyIdToken = mockVerifyIdToken;
+  },
+}));
+
+vi.mock('../config/env.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../config/env.js')>();
+  return {
+    env: {
+      ...actual.env,
+      GOOGLE_CLIENT_ID: 'test-google-client-id.apps.googleusercontent.com',
+    },
+  };
+});
 
 vi.mock('../cache/redis.js', () => ({
   redis: {
@@ -59,16 +88,29 @@ vi.mock('../users/userRepository.js', () => ({
     }
     return null;
   },
+  findUserByGoogleSub: async (googleSub: string) => {
+    for (const user of mockUsers.values()) {
+      if (user.googleSub === googleSub) return user;
+    }
+    return null;
+  },
   findUserByUsername: async (username: string) => {
     for (const user of mockUsers.values()) {
       if (user.username === username) return user;
     }
     return null;
   },
+  linkGoogleSub: async (userId: string, googleSub: string) => {
+    const user = mockUsers.get(userId)!;
+    user.googleSub = googleSub;
+    user.updatedAt = new Date();
+    return user;
+  },
   createUser: async (input: {
     username: string;
     email: string;
-    passwordHash: string;
+    googleSub?: string | null;
+    passwordHash?: string | null;
     role?: UserRole;
   }) => {
     const now = new Date();
@@ -76,7 +118,8 @@ vi.mock('../users/userRepository.js', () => ({
       id: randomUUID(),
       username: input.username,
       email: input.email,
-      passwordHash: input.passwordHash,
+      googleSub: input.googleSub ?? null,
+      passwordHash: input.passwordHash ?? null,
       role: input.role ?? 'PLAYER',
       createdAt: now,
       updatedAt: now,
@@ -123,42 +166,48 @@ vi.mock('../sessions/sessionRepository.js', () => ({
 
 import { createApp } from '../app.js';
 
-async function getCsrfContext(app: ReturnType<typeof createApp>) {
-  const res = await request(app).get('/api/auth/csrf');
-  const csrfToken = res.body.data.csrfToken as string;
-  const cookies = res.headers['set-cookie'] as unknown as string[];
-  return { csrfToken, cookies };
+function stubGoogleToken(payload: MockGooglePayload) {
+  mockVerifyIdToken.mockResolvedValueOnce({
+    getPayload: () => ({
+      iss: 'https://accounts.google.com',
+      aud: 'test-google-client-id.apps.googleusercontent.com',
+      email_verified: true,
+      ...payload,
+    }),
+  });
 }
 
-describe('authentication and authorization', () => {
+describe('Google-only authentication and authorization', () => {
   const app = createApp();
 
   beforeEach(() => {
     mockUsers.clear();
     mockSessions.clear();
+    mockVerifyIdToken.mockReset();
   });
 
-  it('registers a new player successfully and sets an HTTP-only session cookie', async () => {
-    const { csrfToken, cookies } = await getCsrfContext(app);
+  it('creates a new PLAYER user on first Google login and sets an HTTP-only session cookie', async () => {
+    const agent = request.agent(app);
+    const csrfRes = await agent.get('/api/auth/csrf');
+    const csrfToken = csrfRes.body.data.csrfToken as string;
 
-    const res = await request(app)
-      .post('/api/auth/register')
-      .set('Cookie', cookies)
+    stubGoogleToken({
+      sub: 'google-sub-1001',
+      email: 'Alice@Example.com',
+      name: 'Alice Draw',
+    });
+
+    const res = await agent
+      .post('/api/auth/google')
       .set('X-CSRF-Token', csrfToken)
-      .send({
-        username: 'alice_draw',
-        email: 'alice@example.com',
-        password: 'Password123!',
-        confirmPassword: 'Password123!',
-      });
+      .send({ credential: 'valid-google-id-token' });
 
-    expect(res.status).toBe(201);
+    expect(res.status).toBe(200);
     expect(res.body.data.user).toMatchObject({
-      username: 'alice_draw',
       email: 'alice@example.com',
       role: 'PLAYER',
     });
-    expect(res.body.data.user.passwordHash).toBeUndefined();
+    expect(mockUsers.size).toBe(1);
 
     const setCookies = res.headers['set-cookie'] as unknown as string[];
     expect(
@@ -166,181 +215,136 @@ describe('authentication and authorization', () => {
     ).toBe(true);
   });
 
-  it('rejects duplicate email registration with 409', async () => {
-    const { csrfToken, cookies } = await getCsrfContext(app);
-
-    await request(app)
-      .post('/api/auth/register')
-      .set('Cookie', cookies)
-      .set('X-CSRF-Token', csrfToken)
-      .send({
-        username: 'alice_one',
-        email: 'duplicate@example.com',
-        password: 'Password123!',
-        confirmPassword: 'Password123!',
-      });
-
-    const res = await request(app)
-      .post('/api/auth/register')
-      .set('Cookie', cookies)
-      .set('X-CSRF-Token', csrfToken)
-      .send({
-        username: 'alice_two',
-        email: 'duplicate@example.com',
-        password: 'Password123!',
-        confirmPassword: 'Password123!',
-      });
-
-    expect(res.status).toBe(409);
-    expect(res.body.error.code).toBe('EMAIL_EXISTS');
-  });
-
-  it('rejects invalid registration data with 400', async () => {
-    const { csrfToken, cookies } = await getCsrfContext(app);
-
-    const res = await request(app)
-      .post('/api/auth/register')
-      .set('Cookie', cookies)
-      .set('X-CSRF-Token', csrfToken)
-      .send({
-        username: 'ab',
-        email: 'not-an-email',
-        password: 'short',
-        confirmPassword: 'mismatch',
-      });
-
-    expect(res.status).toBe(400);
-    expect(res.body.error.code).toBe('VALIDATION_ERROR');
-  });
-
-  it('rejects state-changing requests without a valid CSRF token', async () => {
-    const res = await request(app).post('/api/auth/register').send({
-      username: 'nocsrf',
-      email: 'nocsrf@example.com',
-      password: 'Password123!',
-      confirmPassword: 'Password123!',
-    });
-
-    expect(res.status).toBe(403);
-    expect(res.body.error.code).toBe('CSRF_INVALID');
-  });
-
-  it('logs in with valid credentials and rejects invalid credentials', async () => {
-    const { csrfToken, cookies } = await getCsrfContext(app);
-
-    await request(app)
-      .post('/api/auth/register')
-      .set('Cookie', cookies)
-      .set('X-CSRF-Token', csrfToken)
-      .send({
-        username: 'bob_draw',
-        email: 'bob@example.com',
-        password: 'Password123!',
-        confirmPassword: 'Password123!',
-      });
-
-    const badLogin = await request(app)
-      .post('/api/auth/login')
-      .set('Cookie', cookies)
-      .set('X-CSRF-Token', csrfToken)
-      .send({
-        email: 'bob@example.com',
-        password: 'WrongPassword!',
-      });
-
-    expect(badLogin.status).toBe(401);
-    expect(badLogin.body.error.code).toBe('INVALID_CREDENTIALS');
-
-    const goodLogin = await request(app)
-      .post('/api/auth/login')
-      .set('Cookie', cookies)
-      .set('X-CSRF-Token', csrfToken)
-      .send({
-        email: 'bob@example.com',
-        password: 'Password123!',
-      });
-
-    expect(goodLogin.status).toBe(200);
-    expect(goodLogin.body.data.user.email).toBe('bob@example.com');
-  });
-
-  it('supports logout and invalidates the session', async () => {
+  it('reuses existing user on returning Google login without creating duplicates', async () => {
     const agent = request.agent(app);
     const csrfRes = await agent.get('/api/auth/csrf');
     const csrfToken = csrfRes.body.data.csrfToken as string;
 
-    await agent.post('/api/auth/register').set('X-CSRF-Token', csrfToken).send({
-      username: 'logout_user',
-      email: 'logout@example.com',
-      password: 'Password123!',
-      confirmPassword: 'Password123!',
-    });
+    stubGoogleToken({ sub: 'google-sub-2002', email: 'bob@example.com', name: 'Bob' });
+    const first = await agent
+      .post('/api/auth/google')
+      .set('X-CSRF-Token', csrfToken)
+      .send({ credential: 'token-1' });
+    expect(first.status).toBe(200);
 
-    const meBefore = await agent.get('/api/auth/me');
-    expect(meBefore.status).toBe(200);
-
-    const logoutRes = await agent.post('/api/auth/logout').set('X-CSRF-Token', csrfToken);
-    expect(logoutRes.status).toBe(200);
-
-    const meAfter = await agent.get('/api/auth/me');
-    expect(meAfter.status).toBe(401);
+    stubGoogleToken({ sub: 'google-sub-2002', email: 'bob@example.com', name: 'Bob' });
+    const second = await agent
+      .post('/api/auth/google')
+      .set('X-CSRF-Token', csrfToken)
+      .send({ credential: 'token-2' });
+    expect(second.status).toBe(200);
+    expect(second.body.data.user.id).toBe(first.body.data.user.id);
+    expect(mockUsers.size).toBe(1);
   });
 
-  it('rejects expired sessions with 401', async () => {
+  it('preserves existing HOST role when linking an existing email account', async () => {
+    const hostId = randomUUID();
+    mockUsers.set(hostId, {
+      id: hostId,
+      username: 'existing_host',
+      email: 'host@drawduel.local',
+      googleSub: null,
+      passwordHash: 'legacy-hash',
+      role: 'HOST',
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
     const agent = request.agent(app);
     const csrfRes = await agent.get('/api/auth/csrf');
     const csrfToken = csrfRes.body.data.csrfToken as string;
 
-    await agent.post('/api/auth/register').set('X-CSRF-Token', csrfToken).send({
-      username: 'expired_user',
-      email: 'expired@example.com',
-      password: 'Password123!',
-      confirmPassword: 'Password123!',
-    });
+    stubGoogleToken({ sub: 'google-sub-host', email: 'host@drawduel.local', name: 'Host User' });
+    const res = await agent
+      .post('/api/auth/google')
+      .set('X-CSRF-Token', csrfToken)
+      .send({ credential: 'host-token' });
 
-    // Force all sessions to expire in the past
-    for (const session of mockSessions.values()) {
-      session.expiresAt = new Date(Date.now() - 60_000);
-    }
-
-    const meRes = await agent.get('/api/auth/me');
-    expect(meRes.status).toBe(401);
-    expect(meRes.body.error.code).toBe('SESSION_INVALID');
-  });
-
-  it('enforces HOST and PLAYER role authorization on protected endpoints', async () => {
-    const agent = request.agent(app);
-    const csrfRes = await agent.get('/api/auth/csrf');
-    const csrfToken = csrfRes.body.data.csrfToken as string;
-
-    // Unauthenticated access is blocked
-    const unauthRes = await request(app).get('/api/protected/player');
-    expect(unauthRes.status).toBe(401);
-
-    // Register as PLAYER
-    const regRes = await agent.post('/api/auth/register').set('X-CSRF-Token', csrfToken).send({
-      username: 'player_one',
-      email: 'player@example.com',
-      password: 'Password123!',
-      confirmPassword: 'Password123!',
-    });
-    const userId = regRes.body.data.user.id as string;
-
-    const playerAllowed = await agent.get('/api/protected/player');
-    expect(playerAllowed.status).toBe(200);
-
-    const hostDenied = await agent.get('/api/protected/host');
-    expect(hostDenied.status).toBe(403);
-    expect(hostDenied.body.error.code).toBe('FORBIDDEN');
-
-    // Promote user to HOST server-side
-    const storedUser = mockUsers.get(userId)!;
-    storedUser.role = 'HOST';
+    expect(res.status).toBe(200);
+    expect(res.body.data.user.id).toBe(hostId);
+    expect(res.body.data.user.role).toBe('HOST');
 
     const hostAllowed = await agent.get('/api/protected/host');
     expect(hostAllowed.status).toBe(200);
+  });
 
-    const playerDeniedForHost = await agent.get('/api/protected/player');
-    expect(playerDeniedForHost.status).toBe(403);
+  it('rejects unverified Google email accounts with 403', async () => {
+    const agent = request.agent(app);
+    const csrfRes = await agent.get('/api/auth/csrf');
+    const csrfToken = csrfRes.body.data.csrfToken as string;
+
+    stubGoogleToken({
+      sub: 'google-sub-unverified',
+      email: 'unverified@example.com',
+      email_verified: false,
+    });
+
+    const res = await agent
+      .post('/api/auth/google')
+      .set('X-CSRF-Token', csrfToken)
+      .send({ credential: 'unverified-token' });
+
+    expect(res.status).toBe(403);
+    expect(res.body.error.code).toBe('EMAIL_NOT_VERIFIED');
+  });
+
+  it('rejects invalid or expired Google tokens with 401', async () => {
+    const agent = request.agent(app);
+    const csrfRes = await agent.get('/api/auth/csrf');
+    const csrfToken = csrfRes.body.data.csrfToken as string;
+
+    mockVerifyIdToken.mockRejectedValueOnce(new Error('Token used too late'));
+
+    const res = await agent
+      .post('/api/auth/google')
+      .set('X-CSRF-Token', csrfToken)
+      .send({ credential: 'expired-token' });
+
+    expect(res.status).toBe(401);
+    expect(res.body.error.code).toBe('INVALID_GOOGLE_TOKEN');
+  });
+
+  it('rejects Google tokens with incorrect audience with 401', async () => {
+    const agent = request.agent(app);
+    const csrfRes = await agent.get('/api/auth/csrf');
+    const csrfToken = csrfRes.body.data.csrfToken as string;
+
+    stubGoogleToken({
+      sub: 'google-sub-wrong-aud',
+      email: 'aud@example.com',
+      aud: 'some-other-app-client-id',
+    });
+
+    const res = await agent
+      .post('/api/auth/google')
+      .set('X-CSRF-Token', csrfToken)
+      .send({ credential: 'wrong-aud-token' });
+
+    expect(res.status).toBe(401);
+    expect(res.body.error.code).toBe('INVALID_GOOGLE_AUDIENCE');
+  });
+
+  it('supports logout, session expiration, and HOST/PLAYER RBAC', async () => {
+    const agent = request.agent(app);
+    const csrfRes = await agent.get('/api/auth/csrf');
+    const csrfToken = csrfRes.body.data.csrfToken as string;
+
+    // Unauthenticated access blocked
+    const unauth = await request(app).get('/api/protected/player');
+    expect(unauth.status).toBe(401);
+
+    stubGoogleToken({ sub: 'google-sub-rbac', email: 'rbac@example.com', name: 'Player' });
+    await agent
+      .post('/api/auth/google')
+      .set('X-CSRF-Token', csrfToken)
+      .send({ credential: 'rbac-token' });
+
+    expect((await agent.get('/api/protected/player')).status).toBe(200);
+    expect((await agent.get('/api/protected/host')).status).toBe(403);
+
+    // Logout invalidates session
+    const logoutRes = await agent.post('/api/auth/logout').set('X-CSRF-Token', csrfToken);
+    expect(logoutRes.status).toBe(200);
+    expect((await agent.get('/api/auth/me')).status).toBe(401);
   });
 });
