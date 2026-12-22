@@ -32,7 +32,12 @@ function AppRouter() {
   }, [isLoading, user, pathname, navigate]);
 
   if (pathname === '/login' || pathname === '/register') {
-    return <LoginPage onSuccess={() => navigate('/')} />;
+    return (
+      <LoginPage
+        onSuccess={() => navigate('/')}
+        onGuestJoinRoom={(code) => navigate(`/room/${code}`)}
+      />
+    );
   }
 
   const roomMatch = /^\/room\/([A-Za-z0-9]+)$/.exec(pathname);

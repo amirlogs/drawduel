@@ -47,6 +47,13 @@ roomRouter.post(
   validateBody(CreateRoomSchema),
   async (req, res, next) => {
     try {
+      if (req.user!.email.endsWith('@guest.drawduel.local')) {
+        throw new AppError(
+          403,
+          'GOOGLE_SIGNIN_REQUIRED',
+          'Only signed-in Google users can create a competition room',
+        );
+      }
       const room = await createRoom(req.user!.id, req.body.duration);
       res.status(201).json({ data: { room } });
     } catch (error) {

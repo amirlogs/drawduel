@@ -1,6 +1,6 @@
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { OAuth2Client } from 'google-auth-library';
-import type { PublicUser } from '@drawduel/shared';
+import type { GuestPlayInput, PublicUser } from '@drawduel/shared';
 import { env } from '../config/env.js';
 import {
   createSession,
@@ -160,5 +160,28 @@ export async function getAuthenticatedUser(rawToken: string): Promise<{
   return {
     user: toPublicUser(session.user),
     sessionId: session.sessionId,
+  };
+}
+
+export async function createGuestPlayerSession(input: GuestPlayInput): Promise<AuthSessionResult> {
+  const baseName = input.displayName.replace(/\s+/g, '_').slice(0, 20) || 'Player';
+  const suffix = randomBytes(3).toString('hex');
+  const uniqueUsername = `${baseName}_${suffix}`.slice(0, 32);
+  const guestEmail = `guest_${randomUUID()}@guest.drawduel.local`;
+
+  const created = await createUser({
+    username: uniqueUsername,
+    email: guestEmail,
+    googleSub: null,
+    passwordHash: null,
+    role: 'PLAYER',
+  });
+
+  const session = await createSession(created.id);
+
+  return {
+    user: toPublicUser(created),
+    rawToken: session.rawToken,
+    expiresAt: session.expiresAt,
   };
 }

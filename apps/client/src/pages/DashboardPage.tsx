@@ -54,6 +54,8 @@ export function DashboardPage({ onEnterRoom }: DashboardPageProps) {
     return null;
   }
 
+  const isGuest = user.email.endsWith('@guest.drawduel.local');
+
   async function handleLogout() {
     setLoggingOut(true);
     try {
@@ -149,66 +151,73 @@ export function DashboardPage({ onEnterRoom }: DashboardPageProps) {
           </div>
         )}
 
-        {/* Create Competition Room (User becomes Room Host/Admin) */}
+        {/* Create Competition Room (Google-signed-in users only) */}
         <section className="mt-6 rounded-2xl border border-slate-200 bg-[#FAF7F2] p-5 dark:border-slate-700 dark:bg-[#26242E] sm:p-6">
-          <form onSubmit={handleCreateRoom} className="space-y-4">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-                  Start a New Doodle Duel
-                </h2>
-                <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-300">
-                  Create a room as its Host &amp; Admin, pick a doodle, and invite 2 players.
-                </p>
-              </div>
-              <span className="rounded-full border border-violet-200 bg-violet-100 px-3 py-1 text-xs font-semibold text-violet-700">
-                ⚡ {MATCH_TIMING.MIN_DURATION_SECONDS}–{MATCH_TIMING.MAX_DURATION_SECONDS}s Timer
-              </span>
-            </div>
-
-            <div>
-              <label
-                htmlFor="room-duration"
-                className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
-              >
-                Competition duration (seconds)
-              </label>
-              <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center">
-                <div className="flex flex-1 items-center justify-between rounded-xl border-2 border-slate-900 bg-white px-3.5 py-2.5 dark:border-slate-600 dark:bg-[#141318]">
-                  <div className="flex flex-1 items-center gap-2.5">
-                    <span className="text-slate-500" aria-hidden="true">
-                      ⏱
-                    </span>
-                    <input
-                      id="room-duration"
-                      type="number"
-                      min={MATCH_TIMING.MIN_DURATION_SECONDS}
-                      max={MATCH_TIMING.MAX_DURATION_SECONDS}
-                      value={duration}
-                      onChange={(e) => setDuration(Number(e.target.value))}
-                      className="w-full bg-transparent font-mono text-sm font-semibold text-slate-900 focus:outline-none dark:text-white"
-                    />
-                  </div>
-                  <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                    sec
-                  </span>
+          {!isGuest ? (
+            <form onSubmit={handleCreateRoom} className="space-y-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                    Start a New Doodle Duel
+                  </h2>
+                  <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-300">
+                    Create a room as its Host &amp; Admin, pick a doodle, and invite 2 players.
+                  </p>
                 </div>
-
-                <button
-                  type="submit"
-                  disabled={busy}
-                  className="rounded-xl border-2 border-slate-900 bg-[#FF6B4A] px-6 py-3 text-sm font-bold text-slate-950 shadow-[3px_3px_0px_#111827] transition hover:bg-[#f65a38] active:translate-y-0.5 disabled:opacity-50"
-                >
-                  {busy ? 'Creating Room...' : '⊕ Create Competition Room'}
-                </button>
+                <span className="rounded-full border border-violet-200 bg-violet-100 px-3 py-1 text-xs font-semibold text-violet-700">
+                  ⚡ {MATCH_TIMING.MIN_DURATION_SECONDS}–{MATCH_TIMING.MAX_DURATION_SECONDS}s Timer
+                </span>
               </div>
-            </div>
-          </form>
+
+              <div>
+                <label
+                  htmlFor="room-duration"
+                  className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
+                >
+                  Competition duration (seconds)
+                </label>
+                <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center">
+                  <div className="flex flex-1 items-center justify-between rounded-xl border-2 border-slate-900 bg-white px-3.5 py-2.5 dark:border-slate-600 dark:bg-[#141318]">
+                    <div className="flex flex-1 items-center gap-2.5">
+                      <span className="text-slate-500" aria-hidden="true">
+                        ⏱
+                      </span>
+                      <input
+                        id="room-duration"
+                        type="number"
+                        min={MATCH_TIMING.MIN_DURATION_SECONDS}
+                        max={MATCH_TIMING.MAX_DURATION_SECONDS}
+                        value={duration}
+                        onChange={(e) => setDuration(Number(e.target.value))}
+                        className="w-full bg-transparent font-mono text-sm font-semibold text-slate-900 focus:outline-none dark:text-white"
+                      />
+                    </div>
+                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                      sec
+                    </span>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={busy}
+                    className="rounded-xl border-2 border-slate-900 bg-[#FF6B4A] px-6 py-3 text-sm font-bold text-slate-950 shadow-[3px_3px_0px_#111827] transition hover:bg-[#f65a38] active:translate-y-0.5 disabled:opacity-50"
+                  >
+                    {busy ? 'Creating Room...' : '⊕ Create Competition Room'}
+                  </button>
+                </div>
+              </div>
+            </form>
+          ) : (
+            <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
+              Playing as Guest — enter a room code below to join a match. (Sign in with Google to
+              create your own game.)
+            </p>
+          )}
 
           {/* Join Existing Room as Player */}
           <form
             onSubmit={handleJoinRoom}
-            className="mt-5 border-t border-slate-200 pt-5 dark:border-slate-700"
+            className={`${!isGuest ? 'mt-5 border-t border-slate-200 pt-5 dark:border-slate-700' : 'mt-3'}`}
           >
             <label
               htmlFor="join-room-code"

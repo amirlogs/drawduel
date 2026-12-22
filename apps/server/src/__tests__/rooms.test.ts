@@ -84,6 +84,10 @@ vi.mock('../config/env.js', async (importOriginal) => {
   };
 });
 
+vi.mock('../middleware/rateLimit.js', () => ({
+  createLoginRateLimiter: () => (_req: unknown, _res: unknown, next: () => void) => next(),
+}));
+
 vi.mock('../cache/redis.js', () => ({
   redis: { status: 'end', connect: vi.fn(), get: vi.fn(), set: vi.fn(), del: vi.fn() },
   checkRedisHealth: vi.fn().mockResolvedValue('connected'),
@@ -356,6 +360,35 @@ describe('Phase 2 room management, match lifecycle, and voting', () => {
       .post(`/api/rooms/${roomCode}/join`)
       .set('X-CSRF-Token', p3.csrfToken);
     expect(join3.status).toBe(409);
+
+    matchManager.cleanupRoom(roomCode);
+  });
+
+  it('allows guest players to join a room by name without Google login, but blocks guests from creating rooms', async () => {
+    const host = await createAgentWithUser(app, 'google_host', 'ghost@example.com');
+    const createRes = await host.agent
+      .post('/api/rooms')
+      .set('X-CSRF-Token', host.csrfToken)
+      .send({ duration: 60 });
+    const roomCode = createRes.body.data.room.roomCode as string;
+
+    const guestAgent = request.agent(app);
+    const csrfRes = await guestAgent.get('/api/auth/csrf');
+    const guestCsrf = csrfRes.body.data.csrfToken as string;
+
+    const guestJoinRes = await guestAgent
+      .post('/api/auth/guest')
+      .set('X-CSRF-Token', guestCsrf)
+      .send({ displayName: 'Sketchy Guest', roomCode });
+    expect(guestJoinRes.status).toBe(201);
+    expect(guestJoinRes.body.data.room.playerA).not.toBeNull();
+
+    const guestCreateRes = await guestAgent
+      .post('/api/rooms')
+      .set('X-CSRF-Token', guestCsrf)
+      .send({ duration: 60 });
+    expect(guestCreateRes.status).toBe(403);
+    expect(guestCreateRes.body.error.code).toBe('GOOGLE_SIGNIN_REQUIRED');
 
     matchManager.cleanupRoom(roomCode);
   });
