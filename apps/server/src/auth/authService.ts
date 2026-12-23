@@ -123,13 +123,21 @@ export async function authenticateWithGoogle(credential: string): Promise<AuthSe
       user = await linkGoogleSub(existingByEmail.id, identity.sub);
     } else {
       const username = await generateUniqueUsername(identity.name, identity.email);
-      user = await createUser({
-        username,
-        email: identity.email,
-        googleSub: identity.sub,
-        passwordHash: null,
-        role: 'PLAYER',
-      });
+      try {
+        user = await createUser({
+          username,
+          email: identity.email,
+          googleSub: identity.sub,
+          passwordHash: null,
+          role: 'PLAYER',
+        });
+      } catch {
+        // Handle concurrent Google login race condition by re-fetching existing record
+        user = (await findUserByGoogleSub(identity.sub)) ?? (await findUserByEmail(identity.email));
+        if (!user) {
+          throw new AppError(500, 'USER_CREATE_FAILED', 'Failed to create or load user');
+        }
+      }
     }
   }
 

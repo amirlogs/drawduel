@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import type { PublicUser, UserRole } from '@drawduel/shared';
 import { db } from '../db/index.js';
 import { users } from '../db/schema.js';
@@ -22,7 +22,12 @@ export async function findUserById(id: string): Promise<UserRecord | null> {
 }
 
 export async function findUserByEmail(email: string): Promise<UserRecord | null> {
-  const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+  const normalized = email.trim().toLowerCase();
+  const [user] = await db
+    .select()
+    .from(users)
+    .where(sql`lower(${users.email}) = ${normalized}`)
+    .limit(1);
   return user ?? null;
 }
 

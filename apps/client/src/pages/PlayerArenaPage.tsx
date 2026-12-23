@@ -149,8 +149,97 @@ export function PlayerArenaPage({
           <MatchResultsPanel room={room} aiRevision={aiRevision} onBackToLobby={onLeaveRoom} />
         </div>
       ) : (
-        <div className="grid flex-1 gap-4 p-4 lg:grid-cols-[1fr_300px]">
-          {/* Left Primary Drawing Area */}
+        <div className="grid flex-1 gap-4 p-4 lg:grid-cols-[360px_1fr]">
+          {/* Left Sidebar: Reference Image, Opponent Preview, Match Info */}
+          <aside className="flex flex-col gap-4">
+            {/* Reference Image Card (Larger) */}
+            <div className="rounded-2xl border-2 border-slate-900 bg-white p-3.5 shadow-[4px_4px_0px_#111827] dark:border-slate-700 dark:bg-[#1E1D24] dark:shadow-[4px_4px_0px_#000000]">
+              <div className="mb-2.5 flex items-center justify-between text-xs">
+                <span className="font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  Reference Image
+                </span>
+                <span className="font-bold text-violet-700 dark:text-violet-300">
+                  Recreate this
+                </span>
+              </div>
+              <div className="flex aspect-[4/3] min-h-[220px] items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5">
+                {referenceSrc ? (
+                  <img
+                    src={referenceSrc}
+                    alt="Match reference"
+                    className="h-full w-full object-contain"
+                  />
+                ) : (
+                  <div className="flex flex-col items-center gap-1 text-center text-xs text-slate-500">
+                    <DoodleStickWaiting className="h-12 w-12" />
+                    <span>Waiting for host doodle</span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Competitor Live Preview Card */}
+            <div className="rounded-2xl border-2 border-slate-900 bg-white p-3.5 shadow-[4px_4px_0px_#111827] dark:border-slate-700 dark:bg-[#1E1D24] dark:shadow-[4px_4px_0px_#000000]">
+              <div className="mb-2.5 flex items-center justify-between text-xs">
+                <span className="font-bold text-slate-900 dark:text-white">
+                  {opponent ? opponent.username : 'Waiting for opponent'}
+                </span>
+                <span className="flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-lime-400">
+                  <span className="h-2 w-2 rounded-full border border-slate-900 bg-lime-400" />
+                  {opponent?.connected ? 'Live' : 'Offline'}
+                </span>
+              </div>
+              <div className="aspect-[4/3] overflow-hidden rounded-xl border-2 border-slate-900 bg-white">
+                <DrawingCanvas strokes={opponentStrokes} interactive={false} />
+              </div>
+              <p className="mt-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+                {mySlot === 'PLAYER_A' ? 'Player B' : 'Player A'} · {opponentStrokes.length} strokes
+              </p>
+            </div>
+
+            {/* Match Info Card */}
+            <div className="rounded-2xl border-2 border-slate-900 bg-white p-3.5 text-xs shadow-[4px_4px_0px_#111827] dark:border-slate-700 dark:bg-[#1E1D24] dark:shadow-[4px_4px_0px_#000000]">
+              <h3 className="mb-2.5 font-bold text-slate-900 dark:text-white">Match Info</h3>
+              <dl className="space-y-1.5">
+                <div className="flex justify-between">
+                  <dt className="text-slate-500 dark:text-slate-400">Host</dt>
+                  <dd className="font-semibold text-slate-900 dark:text-white">
+                    {room.hostUsername}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-slate-500 dark:text-slate-400">Status</dt>
+                  <dd className="font-bold text-violet-700 dark:text-violet-300">{room.status}</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-slate-500 dark:text-slate-400">Your Connection</dt>
+                  <dd
+                    className={
+                      connected
+                        ? 'font-semibold text-emerald-700 dark:text-lime-400'
+                        : 'text-rose-600'
+                    }
+                  >
+                    {connected ? 'Connected' : 'Reconnecting...'}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-slate-500 dark:text-slate-400">Opponent Status</dt>
+                  <dd
+                    className={
+                      opponent?.connected
+                        ? 'font-semibold text-emerald-700 dark:text-lime-400'
+                        : 'text-slate-500'
+                    }
+                  >
+                    {opponent ? (opponent.connected ? 'Active' : 'Disconnected') : 'Empty slot'}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </aside>
+
+          {/* Right Primary Drawing Area */}
           <div className="flex flex-col gap-3">
             {/* Drawing Toolbar */}
             <div className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-slate-900 bg-white px-3.5 py-2 shadow-[3px_3px_0px_#111827] dark:border-slate-700 dark:bg-[#1E1D24] dark:shadow-[3px_3px_0px_#000000]">
@@ -312,83 +401,6 @@ export function PlayerArenaPage({
               />
             </div>
           </div>
-
-          {/* Right Sidebar */}
-          <aside className="flex flex-col gap-4">
-            {/* Reference Image Card */}
-            <div className="rounded-2xl border-2 border-slate-900 bg-white p-3.5 shadow-[4px_4px_0px_#111827] dark:border-slate-700 dark:bg-[#1E1D24] dark:shadow-[4px_4px_0px_#000000]">
-              <div className="mb-2.5 flex items-center justify-between text-xs">
-                <span className="font-bold uppercase tracking-wider text-slate-600">
-                  Reference Image
-                </span>
-                <span className="font-bold text-violet-700">Recreate this</span>
-              </div>
-              <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white p-2">
-                {referenceSrc ? (
-                  <img
-                    src={referenceSrc}
-                    alt="Match reference"
-                    className="max-h-full max-w-full object-contain"
-                  />
-                ) : (
-                  <div className="flex flex-col items-center gap-1 text-center text-xs text-slate-500">
-                    <DoodleStickWaiting className="h-12 w-12" />
-                    <span>Waiting for host doodle</span>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Competitor Live Preview Card */}
-            <div className="rounded-2xl border-2 border-slate-900 bg-white p-3.5 shadow-[4px_4px_0px_#111827] dark:border-slate-700 dark:bg-[#1E1D24] dark:shadow-[4px_4px_0px_#000000]">
-              <div className="mb-2.5 flex items-center justify-between text-xs">
-                <span className="font-bold text-slate-900">
-                  {opponent ? opponent.username : 'Waiting for opponent'}
-                </span>
-                <span className="flex items-center gap-1.5 font-semibold text-emerald-700">
-                  <span className="h-2 w-2 rounded-full border border-slate-900 bg-lime-400" />
-                  {opponent?.connected ? 'Live' : 'Offline'}
-                </span>
-              </div>
-              <div className="aspect-[4/3] overflow-hidden rounded-xl border-2 border-slate-900 bg-white">
-                <DrawingCanvas strokes={opponentStrokes} interactive={false} />
-              </div>
-              <p className="mt-2 text-xs font-medium text-slate-500">
-                {mySlot === 'PLAYER_A' ? 'Player B' : 'Player A'} · {opponentStrokes.length} strokes
-              </p>
-            </div>
-
-            {/* Match Info Card */}
-            <div className="rounded-2xl border-2 border-slate-900 bg-white p-3.5 text-xs shadow-[4px_4px_0px_#111827] dark:border-slate-700 dark:bg-[#1E1D24] dark:shadow-[4px_4px_0px_#000000]">
-              <h3 className="mb-2.5 font-bold text-slate-900">Match Info</h3>
-              <dl className="space-y-1.5">
-                <div className="flex justify-between">
-                  <dt className="text-slate-500">Host</dt>
-                  <dd className="font-semibold text-slate-900">{room.hostUsername}</dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt className="text-slate-500">Status</dt>
-                  <dd className="font-bold text-violet-700">{room.status}</dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt className="text-slate-500">Your Connection</dt>
-                  <dd className={connected ? 'font-semibold text-emerald-700' : 'text-rose-600'}>
-                    {connected ? 'Connected' : 'Reconnecting...'}
-                  </dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt className="text-slate-500">Opponent Status</dt>
-                  <dd
-                    className={
-                      opponent?.connected ? 'font-semibold text-emerald-700' : 'text-slate-500'
-                    }
-                  >
-                    {opponent ? (opponent.connected ? 'Active' : 'Disconnected') : 'Empty slot'}
-                  </dd>
-                </div>
-              </dl>
-            </div>
-          </aside>
         </div>
       )}
     </div>
