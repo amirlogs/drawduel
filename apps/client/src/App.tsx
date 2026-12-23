@@ -32,26 +32,27 @@ function AppRouter() {
   }, [isLoading, user, pathname, navigate]);
 
   if (pathname === '/login' || pathname === '/register') {
-    return (
-      <LoginPage
-        onSuccess={() => navigate('/')}
-        onGuestJoinRoom={(code) => navigate(`/room/${code}`)}
-      />
-    );
+    return <LoginPage onSuccess={() => navigate('/')} onBackHome={() => navigate('/')} />;
   }
 
   const roomMatch = /^\/room\/([A-Za-z0-9]+)$/.exec(pathname);
   if (roomMatch && roomMatch[1]) {
     const roomCode = roomMatch[1].toUpperCase();
     return (
-      <ProtectedRoute onUnauthenticated={() => navigate('/login')}>
+      <ProtectedRoute
+        onUnauthenticated={() => navigate('/login')}
+        onGuestJoined={(code) => navigate(`/room/${code}`)}
+      >
         <RoomPage roomCode={roomCode} onLeaveRoom={() => navigate('/')} />
       </ProtectedRoute>
     );
   }
 
   return (
-    <ProtectedRoute onUnauthenticated={() => navigate('/login')}>
+    <ProtectedRoute
+      onUnauthenticated={() => navigate('/login')}
+      onGuestJoined={(code) => navigate(`/room/${code}`)}
+    >
       <DashboardPage onEnterRoom={(code) => navigate(`/room/${code}`)} />
     </ProtectedRoute>
   );

@@ -29,10 +29,10 @@ describe('App Google authentication and lobby flow', () => {
     render(<App />);
 
     await waitFor(() => {
-      expect(screen.getByText('Authentication Required')).toBeInTheDocument();
+      expect(screen.getByText('Join a Game as Guest')).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Go to Sign In' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Sign in with Google' })[0]!);
     expect(screen.getByRole('heading', { name: 'Sign in to DrawDuel' })).toBeInTheDocument();
   });
 
@@ -91,7 +91,7 @@ describe('App Google authentication and lobby flow', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
 
     await waitFor(() => {
-      expect(screen.getByText('Authentication Required')).toBeInTheDocument();
+      expect(screen.getByText('Join a Game as Guest')).toBeInTheDocument();
     });
   });
 });
