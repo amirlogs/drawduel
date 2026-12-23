@@ -11,7 +11,15 @@ export const PlayerSlotSchema = z.enum(['PLAYER_A', 'PLAYER_B']);
 
 export const VoteTypeSchema = z.enum(['UPVOTE', 'DOWNVOTE']);
 
-export const StrokeToolSchema = z.enum(['pencil', 'eraser']);
+export const StrokeToolSchema = z.enum([
+  'pen',
+  'brush',
+  'eraser',
+  'line',
+  'rectangle',
+  'circle',
+  'arrow',
+]);
 
 export const ParticipantRoleSchema = z.enum(['host', 'player_a', 'player_b']);
 
@@ -132,6 +140,7 @@ export const DrawStrokePayloadSchema = z.object({
   tool: StrokeToolSchema,
   color: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
   brushSize: z.number().min(1).max(64),
+  opacity: z.number().min(0).max(1).default(1),
   points: z.array(StrokePointSchema).min(1).max(1000),
 });
 

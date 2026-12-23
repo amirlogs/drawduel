@@ -183,9 +183,10 @@ describe('Phase 3: Redis caching and AI Judge', () => {
     const png = renderStrokesToPngBuffer([
       {
         strokeId: 's1',
-        tool: 'pencil',
+        tool: 'pen',
         color: '#111827',
         brushSize: 8,
+        opacity: 0.9,
         points: [
           { x: 0.1, y: 0.1 },
           { x: 0.8, y: 0.8 },

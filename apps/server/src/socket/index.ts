@@ -191,6 +191,7 @@ export function createSocketServer(httpServer: HttpServer): TypedSocketServer {
         tool: payload.tool,
         color: payload.color,
         brushSize: payload.brushSize,
+        opacity: payload.opacity,
         points: payload.points,
       });
 

@@ -7,6 +7,7 @@ import {
   type StrokeTool,
 } from '@drawduel/shared';
 import { DrawingCanvas } from '../components/DrawingCanvas';
+import { DrawingToolbar } from '../components/DrawingToolbar';
 import { DoodleMascot, DoodleStickWaiting } from '../components/DoodleArt';
 import { MatchResultsPanel } from '../components/MatchResultsPanel';
 import { ThemeToggleButton } from '../components/ThemeToggleButton';
@@ -18,6 +19,7 @@ interface PlayerArenaPageProps {
   room: RoomState;
   remainingSeconds: number;
   myStrokes: StoredStroke[];
+  canRedo: boolean;
   opponentStrokes: StoredStroke[];
   socket: TypedSocket | null;
   connected: boolean;
@@ -29,9 +31,6 @@ interface PlayerArenaPageProps {
   onLeaveRoom: () => void;
 }
 
-const COLOR_SWATCHES = ['#111827', '#7c3aed', '#f43f5e', '#d97706', '#65a30d'] as const;
-const BRUSH_SIZES = [4, 8, 14, 22] as const;
-
 function formatTimer(totalSeconds: number): string {
   const mins = Math.floor(totalSeconds / 60);
   const secs = totalSeconds % 60;
@@ -42,6 +41,7 @@ export function PlayerArenaPage({
   room,
   remainingSeconds,
   myStrokes,
+  canRedo,
   opponentStrokes,
   socket,
   connected,
@@ -53,20 +53,34 @@ export function PlayerArenaPage({
   onLeaveRoom,
 }: PlayerArenaPageProps) {
   const { user } = useAuth();
-  const [tool, setTool] = useState<StrokeTool>('pencil');
+  const [tool, setTool] = useState<StrokeTool>('pen');
   const [color, setColor] = useState<string>('#111827');
-  const [brushSize, setBrushSize] = useState<number>(8);
+  const [brushSize, setBrushSize] = useState<number>(6);
+  const [eraserSize, setEraserSize] = useState<number>(16);
+  const [opacity, setOpacity] = useState<number>(1);
+  const [recentColors, setRecentColors] = useState<string[]>([]);
 
   const mySlot: PlayerSlot = room.playerA?.userId === user?.id ? 'PLAYER_A' : 'PLAYER_B';
   const opponent = mySlot === 'PLAYER_A' ? room.playerB : room.playerA;
   const canDraw = room.status === 'RUNNING';
+  const activeSize = tool === 'eraser' ? eraserSize : brushSize;
+
+  function handleSelectColor(nextColor: string) {
+    setColor(nextColor);
+    setRecentColors((prev) => [nextColor, ...prev.filter((c) => c !== nextColor)].slice(0, 4));
+  }
 
   function handleStrokeComplete(stroke: StoredStroke) {
     if (!canDraw) return;
     onAddLocalStroke(stroke);
     socket?.emit(SOCKET_EVENTS.DRAW_STROKE, {
       roomCode: room.roomCode,
-      ...stroke,
+      strokeId: stroke.strokeId,
+      tool: stroke.tool,
+      color: stroke.color,
+      brushSize: stroke.brushSize,
+      opacity: stroke.opacity ?? 1,
+      points: stroke.points,
     });
   }
 
@@ -241,132 +255,25 @@ export function PlayerArenaPage({
 
           {/* Right Primary Drawing Area */}
           <div className="flex flex-col gap-3">
-            {/* Drawing Toolbar */}
-            <div className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-slate-900 bg-white px-3.5 py-2 shadow-[3px_3px_0px_#111827] dark:border-slate-700 dark:bg-[#1E1D24] dark:shadow-[3px_3px_0px_#000000]">
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  disabled={!canDraw}
-                  onClick={() => setTool('pencil')}
-                  className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
-                    tool === 'pencil'
-                      ? 'border-2 border-slate-900 bg-violet-200 text-slate-900'
-                      : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-                  } disabled:opacity-50`}
-                >
-                  ✎ Pencil
-                </button>
-                <button
-                  type="button"
-                  disabled={!canDraw}
-                  onClick={() => setTool('eraser')}
-                  className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
-                    tool === 'eraser'
-                      ? 'border-2 border-slate-900 bg-violet-200 text-slate-900'
-                      : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-                  } disabled:opacity-50`}
-                >
-                  ⌫ Eraser
-                </button>
-              </div>
-
-              <div className="h-5 w-px bg-slate-200" />
-
-              {/* Colors */}
-              <div className="flex items-center gap-1.5">
-                <span className="mr-1 text-xs font-medium text-slate-500">Color</span>
-                {COLOR_SWATCHES.map((swatch) => (
-                  <button
-                    key={swatch}
-                    type="button"
-                    aria-label={`Color ${swatch}`}
-                    disabled={!canDraw}
-                    onClick={() => {
-                      setColor(swatch);
-                      setTool('pencil');
-                    }}
-                    style={{ backgroundColor: swatch }}
-                    className={`h-6 w-6 rounded-full border-2 transition ${
-                      color === swatch && tool === 'pencil'
-                        ? 'scale-110 border-slate-900 ring-2 ring-amber-300'
-                        : 'border-slate-300'
-                    }`}
-                  />
-                ))}
-                <input
-                  type="color"
-                  aria-label="Custom color"
-                  disabled={!canDraw}
-                  value={color}
-                  onChange={(e) => {
-                    setColor(e.target.value);
-                    setTool('pencil');
-                  }}
-                  className="h-6 w-6 cursor-pointer rounded-full border border-slate-300 bg-transparent p-0"
-                />
-              </div>
-
-              <div className="h-5 w-px bg-slate-200" />
-
-              {/* Brush Sizes */}
-              <div className="flex items-center gap-1.5">
-                <span className="mr-1 text-xs font-medium text-slate-500">Size</span>
-                {BRUSH_SIZES.map((size) => (
-                  <button
-                    key={size}
-                    type="button"
-                    aria-label={`Brush size ${size}`}
-                    disabled={!canDraw}
-                    onClick={() => setBrushSize(size)}
-                    className={`flex h-7 w-7 items-center justify-center rounded-lg border transition ${
-                      brushSize === size
-                        ? 'border-2 border-slate-900 bg-amber-200'
-                        : 'border-slate-300 bg-white hover:bg-slate-50'
-                    }`}
-                  >
-                    <span
-                      className="rounded-full bg-slate-900"
-                      style={{
-                        width: `${Math.max(4, Math.min(14, size * 0.65))}px`,
-                        height: `${Math.max(4, Math.min(14, size * 0.65))}px`,
-                      }}
-                    />
-                  </button>
-                ))}
-              </div>
-
-              <div className="h-5 w-px bg-slate-200" />
-
-              {/* Undo / Redo / Clear */}
-              <div className="ml-auto flex items-center gap-1.5">
-                <button
-                  type="button"
-                  aria-label="Undo"
-                  disabled={!canDraw || myStrokes.length === 0}
-                  onClick={handleUndo}
-                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-40"
-                >
-                  ↶
-                </button>
-                <button
-                  type="button"
-                  aria-label="Redo"
-                  disabled={!canDraw}
-                  onClick={handleRedo}
-                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-40"
-                >
-                  ↷
-                </button>
-                <button
-                  type="button"
-                  disabled={!canDraw}
-                  onClick={handleClear}
-                  className="rounded-lg border-2 border-slate-900 bg-rose-200 px-3 py-1.5 text-xs font-bold text-slate-900 hover:bg-rose-100 disabled:opacity-40"
-                >
-                  Clear
-                </button>
-              </div>
-            </div>
+            <DrawingToolbar
+              tool={tool}
+              color={color}
+              size={brushSize}
+              eraserSize={eraserSize}
+              opacity={opacity}
+              canDraw={canDraw}
+              canUndo={myStrokes.length > 0}
+              canRedo={canRedo}
+              recentColors={recentColors}
+              onSelectTool={setTool}
+              onSelectColor={handleSelectColor}
+              onChangeSize={setBrushSize}
+              onChangeEraserSize={setEraserSize}
+              onChangeOpacity={setOpacity}
+              onUndo={handleUndo}
+              onRedo={handleRedo}
+              onClear={handleClear}
+            />
 
             {/* White Drawing Canvas */}
             <div className="relative flex-1 min-h-[460px] rounded-2xl border-2 border-slate-900 bg-white p-1 shadow-[4px_4px_0px_#111827]">
@@ -396,7 +303,8 @@ export function PlayerArenaPage({
                 interactive={canDraw}
                 tool={tool}
                 color={color}
-                brushSize={brushSize}
+                brushSize={activeSize}
+                opacity={opacity}
                 onStrokeComplete={handleStrokeComplete}
               />
             </div>

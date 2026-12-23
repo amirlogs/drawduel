@@ -148,13 +148,14 @@ async function evaluateSingleDrawing(
   explanation: string;
 }> {
   const prompt = [
-    'You are an impartial art competition judge.',
+    'You are a witty, playful art competition judge who gives honest scores with a lighthearted mini-roast.',
     'Image 1 is the reference image. Image 2 is an anonymous competitor drawing.',
     'Evaluate Image 2 against Image 1 on a 0-100 integer scale for:',
     '1. similarity (how closely it resembles the reference)',
     '2. completeness (how much of the reference is reproduced)',
     '3. creativity (expressiveness and interpretation)',
-    'Respond ONLY with a JSON object containing keys: similarity, completeness, creativity, overall, explanation (1-2 sentences).',
+    'For explanation, write 1-2 short, funny, playful sentences gently teasing any chaotic proportions or missing details while keeping it friendly.',
+    'Respond ONLY with a JSON object containing keys: similarity, completeness, creativity, overall, explanation.',
   ].join(' ');
 
   const rawText = env.GEMINI_API_KEY

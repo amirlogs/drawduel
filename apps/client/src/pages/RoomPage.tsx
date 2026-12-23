@@ -83,6 +83,7 @@ export function RoomPage({ roomCode, onLeaveRoom }: RoomPageProps) {
         tool: payload.tool,
         color: payload.color,
         brushSize: payload.brushSize,
+        opacity: payload.opacity ?? 1,
         points: payload.points,
       };
       if (payload.playerSlot === 'PLAYER_A') {
@@ -188,6 +189,7 @@ export function RoomPage({ roomCode, onLeaveRoom }: RoomPageProps) {
 
   const isPlayerA = room.playerA?.userId === user?.id;
   const myStrokes = isPlayerA ? playerAStrokes : playerBStrokes;
+  const myRedoCount = isPlayerA ? playerARedo.length : playerBRedo.length;
   const opponentStrokes = isPlayerA ? playerBStrokes : playerAStrokes;
 
   function addLocalStroke(stroke: StoredStroke) {
@@ -245,6 +247,7 @@ export function RoomPage({ roomCode, onLeaveRoom }: RoomPageProps) {
       room={room}
       remainingSeconds={remainingSeconds}
       myStrokes={myStrokes}
+      canRedo={myRedoCount > 0}
       opponentStrokes={opponentStrokes}
       socket={socketRef.current}
       connected={connected}

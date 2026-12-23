@@ -71,13 +71,14 @@ describe('shared schemas', () => {
     expect(result.success).toBe(false);
   });
 
-  it('validates normalized stroke coordinates', () => {
+  it('validates normalized stroke coordinates and tools', () => {
     const result = DrawStrokePayloadSchema.safeParse({
       roomCode: 'DD8492',
       strokeId: 'stroke-1',
-      tool: 'pencil',
+      tool: 'arrow',
       color: '#112233',
       brushSize: 8,
+      opacity: 0.75,
       points: [
         { x: 0.1, y: 0.2 },
         { x: 0.5, y: 0.6 },

@@ -47,6 +47,7 @@ export interface StoredStroke {
   tool: StrokeTool;
   color: string;
   brushSize: number;
+  opacity?: number;
   points: StrokePoint[];
 }
 

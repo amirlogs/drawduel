@@ -246,9 +246,10 @@ describe('Socket.IO real-time drawing synchronization and isolation', () => {
     sPa1.emit(SOCKET_EVENTS.DRAW_STROKE, {
       roomCode: 'ROOM01',
       strokeId: 'stroke-1',
-      tool: 'pencil',
+      tool: 'pen',
       color: '#111827',
       brushSize: 8,
+      opacity: 1,
       points: [
         { x: 0.1, y: 0.1 },
         { x: 0.4, y: 0.4 },
