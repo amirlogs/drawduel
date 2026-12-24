@@ -607,7 +607,7 @@ export async function getCachedMatchHistory(ttlSeconds?: number) {
   return cacheService.getOrSet<MatchHistoryEntry[]>(
     MATCH_HISTORY_CACHE_KEY,
     async () => {
-      const completed = await getCompletedMatchesHistory(10);
+      const completed = await getCompletedMatchesHistory(3);
       const entries: MatchHistoryEntry[] = [];
 
       for (const row of completed) {

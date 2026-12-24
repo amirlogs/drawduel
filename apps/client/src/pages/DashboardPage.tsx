@@ -34,7 +34,7 @@ export function DashboardPage({ onEnterRoom }: DashboardPageProps) {
           '/api/health',
         ).catch(() => null),
       ]);
-      setHistory(historyData.matches);
+      setHistory(historyData.matches.slice(0, 3));
       setCacheInfo({ status: historyData.cache.status, ttlSeconds: historyData.cache.ttlSeconds });
       if (healthRes?.services) {
         setHealthInfo(healthRes.services);
