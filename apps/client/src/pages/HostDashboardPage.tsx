@@ -122,7 +122,6 @@ export function HostDashboardPage({
       : `${clientEnv.apiUrl}${room.referenceImage}`
     : null;
 
-  const isWaitingPhase = room.status === 'WAITING' || room.status === 'READY';
   const isLivePhase = room.status === 'RUNNING' || room.status === 'PAUSED';
   const isCompletedPhase = room.status === 'COMPLETED';
 
@@ -140,7 +139,7 @@ export function HostDashboardPage({
               <DoodleMascot className="h-6 w-6" />
             </span>
             <span className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
-              DrawDuel
+              QelemPlay
             </span>
           </button>
 
@@ -177,31 +176,11 @@ export function HostDashboardPage({
           <span>{formatTimer(remainingSeconds)}</span>
         </div>
 
-        {/* Right Phase Pills + Host Badge */}
+        {/* Right Active Phase Pill + Host Badge */}
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center rounded-xl border border-slate-300 bg-[#FAF7F2] p-0.5 text-xs">
-            <span
-              className={`rounded-lg px-2.5 py-1 ${
-                isWaitingPhase ? 'bg-violet-600 font-semibold text-white' : 'text-slate-500'
-              }`}
-            >
-              Waiting
-            </span>
-            <span
-              className={`rounded-lg px-2.5 py-1 ${
-                isLivePhase ? 'bg-violet-600 font-semibold text-white' : 'text-slate-500'
-              }`}
-            >
-              Live
-            </span>
-            <span
-              className={`rounded-lg px-2.5 py-1 ${
-                isCompletedPhase ? 'bg-violet-600 font-semibold text-white' : 'text-slate-500'
-              }`}
-            >
-              Completed
-            </span>
-          </div>
+          <span className="rounded-xl border border-slate-900 bg-violet-600 px-3 py-1 text-xs font-semibold text-white">
+            {isCompletedPhase ? 'Completed' : isLivePhase ? 'Live' : 'Waiting'}
+          </span>
 
           <div className="text-right text-xs">
             <div className="font-semibold text-slate-900 dark:text-white">{user?.username}</div>

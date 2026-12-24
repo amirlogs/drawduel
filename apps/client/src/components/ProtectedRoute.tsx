@@ -2,7 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { GuestPlaySchema, type UserRole } from '@drawduel/shared';
 import { useAuth } from '../context/AuthContext';
 import { ApiError } from '../lib/api';
-import { DoodleMascot, FloatingDoodles } from './DoodleArt';
+import { FloatingDoodles } from './DoodleArt';
 import { ThemeToggleButton } from './ThemeToggleButton';
 
 interface ProtectedRouteProps {
@@ -81,12 +81,16 @@ export function ProtectedRoute({
         <main className="relative z-10 w-full max-w-lg rounded-3xl border-2 border-slate-900 bg-white p-8 shadow-[6px_6px_0px_#111827] dark:border-slate-600 dark:bg-[#1E1D24] dark:shadow-[6px_6px_0px_#000000]">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-slate-900 bg-white shadow-[3px_3px_0px_#8b5cf6] dark:border-slate-600">
-                <DoodleMascot className="h-8 w-8" />
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-slate-900 bg-white p-1 shadow-[3px_3px_0px_#8b5cf6] dark:border-slate-600">
+                <img
+                  src="/logo.png"
+                  alt="QelemPlay logo"
+                  className="h-full w-full object-contain"
+                />
               </div>
               <div>
                 <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-                  DrawDuel
+                  QelemPlay
                 </h1>
                 <p className="text-xs text-slate-600 dark:text-slate-300">
                   1v1 Real-Time Drawing Competition

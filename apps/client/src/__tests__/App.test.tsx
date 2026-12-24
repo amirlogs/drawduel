@@ -33,7 +33,7 @@ describe('App Google authentication and lobby flow', () => {
     });
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Sign in with Google' })[0]!);
-    expect(screen.getByRole('heading', { name: 'Sign in to DrawDuel' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Sign in to QelemPlay' })).toBeInTheDocument();
   });
 
   it('renders player lobby with theme toggle and supports logout', async () => {
@@ -131,7 +131,7 @@ describe('App Google authentication and lobby flow', () => {
     expect(screen.queryByText('Start a New Doodle Duel')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Sign in with Google' })[0]!);
-    expect(screen.getByRole('heading', { name: 'Sign in to DrawDuel' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Sign in to QelemPlay' })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: '← Back to Home' }));
     expect(screen.getByText('Join a Game as Guest')).toBeInTheDocument();

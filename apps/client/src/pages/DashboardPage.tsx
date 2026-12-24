@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { MATCH_TIMING, RoomCodeSchema, type MatchHistoryEntry } from '@drawduel/shared';
-import { DoodleMascot, FloatingDoodles } from '../components/DoodleArt';
+import { FloatingDoodles } from '../components/DoodleArt';
 import { ThemeToggleButton } from '../components/ThemeToggleButton';
 import { useAuth } from '../context/AuthContext';
 import { ApiError, apiRequest, matchesApi, roomApi } from '../lib/api';
@@ -107,13 +107,13 @@ export function DashboardPage({ onEnterRoom }: DashboardPageProps) {
         {/* Card Header */}
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-slate-900 bg-white shadow-[3px_3px_0px_#8b5cf6] dark:border-slate-600">
-              <DoodleMascot className="h-9 w-9" />
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-slate-900 bg-white p-1 shadow-[3px_3px_0px_#8b5cf6] dark:border-slate-600">
+              <img src="/logo.png" alt="QelemPlay logo" className="h-full w-full object-contain" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-                  DrawDuel
+                  QelemPlay
                 </h1>
                 <span className="rounded-full border border-slate-900 bg-lime-300 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wide text-slate-900">
                   HOST &amp; PLAYER LOBBY

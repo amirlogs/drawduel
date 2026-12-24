@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#FAF8F5" />
+  <!-- Gold crown -->
+  <path
+    d="M20 20L17 9L26 14L32 7L38 14L47 9L44 20H20Z"
+    fill="#FBBF24"
+    stroke="#111827"
+    stroke-width="3"
+    stroke-linejoin="round"
+  />
+  <!-- Q Palette outer ring -->
+  <circle cx="32" cy="37" r="19" fill="#FFFFFF" stroke="#111827" stroke-width="7" />
+  <!-- Paint drops inside Q -->
+  <circle cx="25" cy="32" r="3.4" fill="#FBBF24" />
+  <circle cx="37" cy="31" r="3.4" fill="#EC4899" />
+  <circle cx="24" cy="42" r="3.2" fill="#38BDF8" />
+  <circle cx="34" cy="44" r="2.8" fill="#84CC16" />
+  <!-- Q tail -->
+  <path
+    d="M39 44L51 54"
+    stroke="#111827"
+    stroke-width="7"
+    stroke-linecap="round"
+  />
+  <path
+    d="M47 50L53 55"
+    stroke="#FBBF24"
+    stroke-width="4"
+    stroke-linecap="round"
+  />
+</svg>

@@ -245,7 +245,7 @@ export function MatchResultsPanel({ room, aiRevision = 0, onBackToLobby }: Match
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center rounded-full border border-slate-300 bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900 dark:border-amber-500/40 dark:bg-amber-950/60 dark:text-amber-200">
-                AI Vision Judge · {results?.aiJudge.modelName ?? 'Local Vision'}
+                AI
               </span>
               {aiStatus === 'COMPLETED' && (
                 <span className="inline-flex items-center rounded-full border border-lime-500/60 bg-lime-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-900">

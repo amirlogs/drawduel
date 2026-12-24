@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { DoodleMascot, FloatingDoodles } from '../components/DoodleArt';
+import { FloatingDoodles } from '../components/DoodleArt';
 import { GoogleSignInButton } from '../components/GoogleSignInButton';
 import { ThemeToggleButton } from '../components/ThemeToggleButton';
 import { useAuth } from '../context/AuthContext';
@@ -50,15 +50,15 @@ export function LoginPage({ onSuccess, onBackHome }: LoginPageProps) {
       <main className="relative z-10 w-full max-w-md rounded-3xl border-2 border-slate-900 bg-white p-8 shadow-[6px_6px_0px_#111827] dark:border-slate-600 dark:bg-[#1E1D24] dark:shadow-[6px_6px_0px_#000000]">
         <div className="mb-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-slate-900 bg-white shadow-[3px_3px_0px_#8b5cf6] dark:border-slate-600">
-              <DoodleMascot className="h-8 w-8" />
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-slate-900 bg-white p-1 shadow-[3px_3px_0px_#8b5cf6] dark:border-slate-600">
+              <img src="/logo.png" alt="QelemPlay logo" className="h-full w-full object-contain" />
             </div>
             <span className="rounded-full border border-slate-900 bg-amber-300 px-3 py-0.5 text-xs font-bold text-slate-900">
-              DrawDuel
+              QelemPlay
             </span>
           </div>
           <h1 className="mt-4 text-2xl font-bold text-slate-900 dark:text-white">
-            Sign in to DrawDuel
+            Sign in to QelemPlay
           </h1>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
             Sign in with Google to create and host doodle competitions.

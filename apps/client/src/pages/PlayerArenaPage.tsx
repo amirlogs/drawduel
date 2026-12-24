@@ -122,7 +122,7 @@ export function PlayerArenaPage({
               <DoodleMascot className="h-6 w-6" />
             </span>
             <span className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
-              DrawDuel
+              QelemPlay
             </span>
           </button>
 
