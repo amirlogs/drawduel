@@ -10,21 +10,18 @@
 </p>
 
 <p align="center">
-  <a href="https://qelemplay.netlify.app"><strong>🚀 Play Live on Netlify</strong></a>
-  &nbsp;·&nbsp;
-  <a href="https://drawduel-qxgc.onrender.com/api/health"><strong>⚙️ Backend Health (Render)</strong></a>
+  <a href="https://qelemplay.netlify.app"><strong>🚀 Play Live: https://qelemplay.netlify.app</strong></a>
 </p>
 
----
+<p align="center">
+  <img src="docs/images/home-lobby.png" alt="QelemPlay Home and Guest Join Screen" width="82%" />
+</p>
 
-## Live Deployment
-
-| Service                     | Platform | URL                                                                      |
-| --------------------------- | -------- | ------------------------------------------------------------------------ |
-| **Frontend**                | Netlify  | [https://qelemplay.netlify.app](https://qelemplay.netlify.app)           |
-| **Backend API & Socket.IO** | Render   | [https://drawduel-qxgc.onrender.com](https://drawduel-qxgc.onrender.com) |
-| **PostgreSQL Database**     | Supabase | Managed Transaction Pooler (`drizzle-orm`)                               |
-| **Redis Cache**             | Upstash  | Managed TLS Redis (`rediss://`)                                          |
+<p align="center">
+  <img src="docs/images/match-rocket.jpg" alt="QelemPlay Rocket Match Results and AI Judge" width="48%" />
+  &nbsp;
+  <img src="docs/images/match-chicken.png" alt="QelemPlay Chicken Match Results and AI Judge" width="48%" />
+</p>
 
 ---
 
@@ -46,16 +43,6 @@
 3. Study the reference image on the left and watch your opponent's live mini-preview while you draw on your main canvas.
 4. Use the drawing toolbar: **Pen**, **Brush**, **Eraser**, **Line**, **Rectangle**, **Circle**, **Arrow**, stroke **Size & Opacity**, **Color Picker**, **Undo / Redo**, and **Clear**.
 5. When the round ends, cast your upvote/downvote and see both the **Human Score** and **AI Evaluation**!
-
----
-
-## Screenshots
-
-<p align="center">
-  <img src="docs/images/match-rocket.jpg" alt="QelemPlay Rocket Match Results and AI Judge" width="48%" />
-  &nbsp;
-  <img src="docs/images/match-chicken.png" alt="QelemPlay Chicken Match Results and AI Judge" width="48%" />
-</p>
 
 ---
 
@@ -87,13 +74,13 @@
 
 ```text
 ├── apps/
-│   ├── client/          # React + Vite frontend (deployed on Netlify)
-│   └── server/          # Express + Socket.IO backend (deployed on Render)
+│   ├── client/          # React + Vite frontend
+│   └── server/          # Express + Socket.IO backend
 ├── packages/
 │   └── shared/          # Shared Zod schemas, TypeScript types, and Socket.IO constants
 ├── docs/
 │   ├── architecture.md  # System architecture & real-time flow
-│   └── images/          # Live match screenshots
+│   └── images/          # Live application screenshots
 └── .github/workflows/   # CI pipeline (lint, typecheck, test, build, audit)
 ```
 
