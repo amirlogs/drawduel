@@ -8,7 +8,13 @@ import { createLoginRateLimiter } from '../middleware/rateLimit.js';
 import { validateBody } from '../middleware/validate.js';
 import { joinRoom } from '../rooms/roomService.js';
 import { getCsrfCookieOptions, getSessionCookieOptions, parseCookies } from '../utils/cookies.js';
-import { authenticateWithGoogle, createGuestPlayerSession, logoutSession } from './authService.js';
+import { AppError } from '../utils/errors.js';
+import {
+  authenticateWithGoogle,
+  createGuestPlayerSession,
+  getAuthenticatedUser,
+  logoutSession,
+} from './authService.js';
 
 export const authRouter = Router();
 const authRateLimiter = createLoginRateLimiter();
@@ -29,7 +35,14 @@ authRouter.post(
   validateBody(GoogleAuthSchema),
   async (req, res, next) => {
     try {
+      const cookies = parseCookies(req.headers.cookie);
+      const previousToken = cookies[env.SESSION_COOKIE_NAME];
+
       const result = await authenticateWithGoogle(req.body.credential);
+      if (previousToken) {
+        await logoutSession(previousToken);
+      }
+
       res.cookie(
         env.SESSION_COOKIE_NAME,
         result.rawToken,
@@ -66,10 +79,31 @@ authRouter.post(
   validateBody(GuestPlaySchema),
   async (req, res, next) => {
     try {
+      const cookies = parseCookies(req.headers.cookie);
+      const previousToken = cookies[env.SESSION_COOKIE_NAME];
+      if (previousToken) {
+        const existingAuth = await getAuthenticatedUser(previousToken);
+        if (
+          existingAuth &&
+          existingAuth.user.isGuest !== true &&
+          !existingAuth.user.email.endsWith('@guest.drawduel.local')
+        ) {
+          throw new AppError(
+            403,
+            'ALREADY_AUTHENTICATED',
+            'Signed-in users cannot start a guest session. Sign out first.',
+          );
+        }
+      }
+
       const result = await createGuestPlayerSession(req.body);
       let room = null;
       if (req.body.roomCode) {
         room = await joinRoom(req.body.roomCode, result.user.id);
+      }
+
+      if (previousToken) {
+        await logoutSession(previousToken);
       }
 
       res.cookie(

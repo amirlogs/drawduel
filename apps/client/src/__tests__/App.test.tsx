@@ -94,4 +94,47 @@ describe('App Google authentication and lobby flow', () => {
       expect(screen.getByText('Join a Game as Guest')).toBeInTheDocument();
     });
   });
+
+  it('never treats a guest user as logged in on Home or /login (including Back to Home)', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.endsWith('/api/auth/me')) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({
+              data: {
+                user: {
+                  id: '22222222-2222-2222-2222-222222222222',
+                  username: 'Guest_abc123',
+                  email: 'guest_abc123@guest.drawduel.local',
+                  role: 'PLAYER',
+                  isGuest: true,
+                  createdAt: new Date().toISOString(),
+                  updatedAt: new Date().toISOString(),
+                },
+              },
+            }),
+          };
+        }
+        return { ok: false, status: 404, json: async () => ({}) };
+      }),
+    );
+
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Join a Game as Guest')).toBeInTheDocument();
+    });
+    expect(screen.queryByText('Start a New Doodle Duel')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Sign in with Google' })[0]!);
+    expect(screen.getByRole('heading', { name: 'Sign in to DrawDuel' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '← Back to Home' }));
+    expect(screen.getByText('Join a Game as Guest')).toBeInTheDocument();
+    expect(screen.queryByText('Start a New Doodle Duel')).not.toBeInTheDocument();
+  });
 });

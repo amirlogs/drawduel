@@ -54,7 +54,7 @@ export function DashboardPage({ onEnterRoom }: DashboardPageProps) {
     return null;
   }
 
-  const isGuest = user.email.endsWith('@guest.drawduel.local');
+  const isGuest = user.isGuest === true || user.email.endsWith('@guest.drawduel.local');
 
   async function handleLogout() {
     setLoggingOut(true);

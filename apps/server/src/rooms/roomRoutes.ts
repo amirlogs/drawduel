@@ -7,7 +7,7 @@ import {
   UploadReferenceImageSchema,
 } from '@drawduel/shared';
 import { triggerAiEvaluation } from '../ai/aiJudgeService.js';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuth, requireNonGuest } from '../middleware/auth.js';
 import { csrfProtection } from '../middleware/csrf.js';
 import { validateBody } from '../middleware/validate.js';
 import { AppError } from '../utils/errors.js';
@@ -43,17 +43,11 @@ function parseRoomCodeParam(rawCode: string | string[] | undefined): string {
 roomRouter.post(
   '/',
   requireAuth,
+  requireNonGuest,
   csrfProtection,
   validateBody(CreateRoomSchema),
   async (req, res, next) => {
     try {
-      if (req.user!.email.endsWith('@guest.drawduel.local')) {
-        throw new AppError(
-          403,
-          'GOOGLE_SIGNIN_REQUIRED',
-          'Only signed-in Google users can create a competition room',
-        );
-      }
       const room = await createRoom(req.user!.id, req.body.duration);
       res.status(201).json({ data: { room } });
     } catch (error) {

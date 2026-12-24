@@ -26,7 +26,13 @@ function AppRouter() {
   }, []);
 
   useEffect(() => {
-    if (!isLoading && user && (pathname === '/login' || pathname === '/register')) {
+    const isAuthenticatedAccount =
+      user !== null && user.isGuest !== true && !user.email.endsWith('@guest.drawduel.local');
+    if (
+      !isLoading &&
+      isAuthenticatedAccount &&
+      (pathname === '/login' || pathname === '/register')
+    ) {
       navigate('/');
     }
   }, [isLoading, user, pathname, navigate]);
@@ -40,6 +46,8 @@ function AppRouter() {
     const roomCode = roomMatch[1].toUpperCase();
     return (
       <ProtectedRoute
+        allowGuest
+        initialRoomCode={roomCode}
         onUnauthenticated={() => navigate('/login')}
         onGuestJoined={(code) => navigate(`/room/${code}`)}
       >
@@ -50,6 +58,7 @@ function AppRouter() {
 
   return (
     <ProtectedRoute
+      allowGuest={false}
       onUnauthenticated={() => navigate('/login')}
       onGuestJoined={(code) => navigate(`/room/${code}`)}
     >

@@ -85,6 +85,7 @@ export const PublicUserSchema = z.object({
   username: z.string(),
   email: z.string().email(),
   role: UserRoleSchema,
+  isGuest: z.boolean().optional(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });

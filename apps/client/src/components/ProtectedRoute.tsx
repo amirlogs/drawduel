@@ -8,6 +8,8 @@ import { ThemeToggleButton } from './ThemeToggleButton';
 interface ProtectedRouteProps {
   children: ReactNode;
   requiredRole?: UserRole;
+  allowGuest?: boolean;
+  initialRoomCode?: string;
   onUnauthenticated: () => void;
   onGuestJoined?: (roomCode: string) => void;
 }
@@ -15,12 +17,14 @@ interface ProtectedRouteProps {
 export function ProtectedRoute({
   children,
   requiredRole,
+  allowGuest = false,
+  initialRoomCode = '',
   onUnauthenticated,
   onGuestJoined,
 }: ProtectedRouteProps) {
   const { user, isLoading, guestPlay } = useAuth();
   const [guestName, setGuestName] = useState('');
-  const [roomCode, setRoomCode] = useState('');
+  const [roomCode, setRoomCode] = useState(initialRoomCode);
   const [error, setError] = useState<string | null>(null);
   const [joining, setJoining] = useState(false);
 
@@ -32,7 +36,10 @@ export function ProtectedRoute({
     );
   }
 
-  if (!user) {
+  const isGuest =
+    user !== null && (user.isGuest === true || user.email.endsWith('@guest.drawduel.local'));
+
+  if (!user || (isGuest && !allowGuest)) {
     async function handleGuestJoin(event: FormEvent) {
       event.preventDefault();
       setError(null);
@@ -41,8 +48,12 @@ export function ProtectedRoute({
         displayName: guestName,
         roomCode: roomCode.trim() ? roomCode : undefined,
       });
-      if (!parsed.success) {
-        setError(parsed.error.issues[0]?.message ?? 'Enter a valid name and room code');
+      if (!parsed.success || !parsed.data.roomCode) {
+        setError(
+          parsed.success
+            ? 'Please enter the host’s room code to join a game'
+            : (parsed.error.issues[0]?.message ?? 'Enter a valid name and room code'),
+        );
         return;
       }
 
@@ -121,6 +132,7 @@ export function ProtectedRoute({
                 />
                 <input
                   type="text"
+                  required
                   value={roomCode}
                   onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
                   placeholder="Room Code (e.g. DD8492)"

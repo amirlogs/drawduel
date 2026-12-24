@@ -11,6 +11,7 @@ export function toPublicUser(user: UserRecord): PublicUser {
     username: user.username,
     email: user.email,
     role: user.role,
+    isGuest: !user.googleSub && user.email.endsWith('@guest.drawduel.local'),
     createdAt: user.createdAt.toISOString(),
     updatedAt: user.updatedAt.toISOString(),
   };
