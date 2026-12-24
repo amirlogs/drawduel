@@ -31,8 +31,14 @@ export interface AiJobState {
 
 const aiJobs = new Map<string, AiJobState>();
 
+function getGeminiApiKeys(): string[] {
+  return [env.GEMINI_API_KEY, env.GEMINI_FALLBACK_API_KEY].filter((key): key is string =>
+    Boolean(key && key.trim().length > 0),
+  );
+}
+
 function getActiveModelName(): string {
-  return env.GEMINI_API_KEY ? env.GEMINI_MODEL : env.OLLAMA_VISION_MODEL;
+  return getGeminiApiKeys().length > 0 ? env.GEMINI_MODEL : env.OLLAMA_VISION_MODEL;
 }
 
 export function getAiJobState(roomCode: string): AiJobState {
@@ -64,17 +70,19 @@ async function loadReferenceImageData(
   }
 }
 
-async function evaluateWithGemini(
+async function callGeminiModel(
+  apiKey: string,
+  modelName: string,
   prompt: string,
   reference: { base64: string; mimeType: string },
   drawingBase64: string,
 ): Promise<string> {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(env.GEMINI_MODEL)}:generateContent`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`;
   const response = await fetch(url, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'x-goog-api-key': env.GEMINI_API_KEY!,
+      'x-goog-api-key': apiKey,
     },
     signal: AbortSignal.timeout(env.AI_JUDGE_TIMEOUT_MS),
     body: JSON.stringify({
@@ -94,13 +102,43 @@ async function evaluateWithGemini(
   });
 
   if (!response.ok) {
-    throw new Error(`Gemini API returned HTTP ${response.status}`);
+    const errText = await response.text().catch(() => '');
+    throw new Error(`Gemini API (${modelName}) HTTP ${response.status}: ${errText.slice(0, 200)}`);
   }
 
   const body = (await response.json()) as {
     candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
   };
   return body.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
+}
+
+async function evaluateWithGemini(
+  prompt: string,
+  reference: { base64: string; mimeType: string },
+  drawingBase64: string,
+): Promise<string> {
+  const apiKeys = getGeminiApiKeys();
+  const modelCandidates = Array.from(
+    new Set([env.GEMINI_MODEL, 'gemini-3.5-flash-lite', 'gemini-2.5-flash']),
+  );
+
+  let lastError: Error | null = null;
+  for (const apiKey of apiKeys) {
+    for (const modelName of modelCandidates) {
+      try {
+        return await callGeminiModel(apiKey, modelName, prompt, reference, drawingBase64);
+      } catch (err) {
+        lastError = err instanceof Error ? err : new Error(String(err));
+        console.warn(`[AI Judge] Attempt failed (${modelName}):`, lastError.message);
+        // Only try alternate models on this key if the model was not found (404); otherwise fail over to fallback key
+        if (!lastError.message.includes('HTTP 404')) {
+          break;
+        }
+      }
+    }
+  }
+
+  throw lastError ?? new Error('No Gemini API key configured');
 }
 
 async function evaluateWithOllama(
@@ -158,9 +196,10 @@ async function evaluateSingleDrawing(
     'Respond ONLY with a JSON object containing keys: similarity, completeness, creativity, overall, explanation.',
   ].join(' ');
 
-  const rawText = env.GEMINI_API_KEY
-    ? await evaluateWithGemini(prompt, reference, drawingBase64)
-    : await evaluateWithOllama(prompt, reference.base64, drawingBase64);
+  const rawText =
+    getGeminiApiKeys().length > 0
+      ? await evaluateWithGemini(prompt, reference, drawingBase64)
+      : await evaluateWithOllama(prompt, reference.base64, drawingBase64);
 
   const jsonMatch = /\{[\s\S]*\}/.exec(rawText);
   if (!jsonMatch) {

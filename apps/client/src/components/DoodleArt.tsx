@@ -323,7 +323,32 @@ export const DOODLE_PRESETS: DoodlePreset[] = [
   {
     id: 'goofy-face',
     label: 'Goofy Face',
-    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300"><rect width="400" height="300" fill="#ffffff"/><circle cx="200" cy="150" r="85" fill="#ffffff" stroke="#111827" stroke-width="6"/><circle cx="170" cy="128" r="18" fill="#ffffff" stroke="#111827" stroke-width="5"/><circle cx="232" cy="125" r="12" fill="#ffffff" stroke="#111827" stroke-width="5"/><circle cx="175" cy="130" r="6" fill="#111827"/><circle cx="229" cy="126" r="5" fill="#111827"/><path d="M155 182 Q200 220 248 178" fill="none" stroke="#111827" stroke-width="6" stroke-linecap="round"/><path d="M210 198 C210 226 234 226 234 192" fill="#ffffff" stroke="#111827" stroke-width="5"/><path d="M175 65 Q195 38 205 64 Q225 40 225 68" fill="none" stroke="#111827" stroke-width="5" stroke-linecap="round"/></svg>`,
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300"><rect width="400" height="300" fill="#ffffff"/><circle cx="200" cy="150" r="85" fill="#FDE68A" stroke="#111827" stroke-width="6"/><circle cx="170" cy="128" r="18" fill="#ffffff" stroke="#111827" stroke-width="5"/><circle cx="232" cy="125" r="12" fill="#ffffff" stroke="#111827" stroke-width="5"/><circle cx="175" cy="130" r="6" fill="#111827"/><circle cx="229" cy="126" r="5" fill="#111827"/><path d="M155 182 Q200 220 248 178" fill="none" stroke="#111827" stroke-width="6" stroke-linecap="round"/><path d="M210 198 C210 226 234 226 234 192" fill="#FB7185" stroke="#111827" stroke-width="5"/><path d="M175 65 Q195 38 205 64 Q225 40 225 68" fill="none" stroke="#111827" stroke-width="5" stroke-linecap="round"/></svg>`,
+  },
+  {
+    id: 'colorful-rocket',
+    label: 'Rocket Ship',
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300"><rect width="400" height="300" fill="#ffffff"/><path d="M155 170 L115 215 L155 205 Z" fill="#8B5CF6" stroke="#111827" stroke-width="5" stroke-linejoin="round"/><path d="M245 170 L285 215 L245 205 Z" fill="#8B5CF6" stroke="#111827" stroke-width="5" stroke-linejoin="round"/><path d="M200 38 C240 78 250 140 242 205 L158 205 C150 140 160 78 200 38 Z" fill="#FBBF24" stroke="#111827" stroke-width="6" stroke-linejoin="round"/><path d="M175 72 Q200 62 225 72 L200 38 Z" fill="#FF6B4A" stroke="#111827" stroke-width="5" stroke-linejoin="round"/><circle cx="200" cy="128" r="24" fill="#38BDF8" stroke="#111827" stroke-width="5"/><path d="M178 205 L188 255 L200 232 L212 255 L222 205 Z" fill="#FB923C" stroke="#111827" stroke-width="5" stroke-linejoin="round"/></svg>`,
+  },
+  {
+    id: 'sunny-rainbow',
+    label: 'Sunny Rainbow',
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300"><rect width="400" height="300" fill="#ffffff"/><circle cx="320" cy="68" r="30" fill="#FACC15" stroke="#111827" stroke-width="5"/><path d="M85 215 A115 115 0 0 1 315 215" fill="none" stroke="#FF6B4A" stroke-width="18" stroke-linecap="round"/><path d="M105 215 A95 95 0 0 1 295 215" fill="none" stroke="#FBBF24" stroke-width="18" stroke-linecap="round"/><path d="M125 215 A75 75 0 0 1 275 215" fill="none" stroke="#84CC16" stroke-width="18" stroke-linecap="round"/><path d="M145 215 A55 55 0 0 1 255 215" fill="none" stroke="#38BDF8" stroke-width="18" stroke-linecap="round"/><path d="M60 222 C60 198 92 195 102 208 C115 192 145 202 145 222 Z" fill="#ffffff" stroke="#111827" stroke-width="5"/><path d="M255 222 C255 198 287 195 297 208 C310 192 340 202 340 222 Z" fill="#ffffff" stroke="#111827" stroke-width="5"/></svg>`,
+  },
+  {
+    id: 'ice-cream-cone',
+    label: 'Ice Cream',
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300"><rect width="400" height="300" fill="#ffffff"/><polygon points="155,155 245,155 200,268" fill="#F59E0B" stroke="#111827" stroke-width="6" stroke-linejoin="round"/><line x1="172" y1="185" x2="225" y2="185" stroke="#111827" stroke-width="4"/><line x1="182" y1="215" x2="215" y2="215" stroke="#111827" stroke-width="4"/><circle cx="176" cy="135" r="36" fill="#A3E635" stroke="#111827" stroke-width="5"/><circle cx="224" cy="135" r="36" fill="#38BDF8" stroke="#111827" stroke-width="5"/><circle cx="200" cy="95" r="40" fill="#F472B6" stroke="#111827" stroke-width="5"/><circle cx="200" cy="48" r="13" fill="#EF4444" stroke="#111827" stroke-width="4"/><path d="M202 35 Q214 22 222 28" fill="none" stroke="#111827" stroke-width="4" stroke-linecap="round"/></svg>`,
+  },
+  {
+    id: 'disco-alien',
+    label: 'Disco Alien',
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300"><rect width="400" height="300" fill="#ffffff"/><ellipse cx="200" cy="215" rx="115" ry="34" fill="#8B5CF6" stroke="#111827" stroke-width="6"/><path d="M135 202 C145 140 255 140 265 202 Z" fill="#A3E635" stroke="#111827" stroke-width="6"/><circle cx="175" cy="168" r="10" fill="#ffffff" stroke="#111827" stroke-width="4"/><circle cx="200" cy="158" r="10" fill="#ffffff" stroke="#111827" stroke-width="4"/><circle cx="225" cy="168" r="10" fill="#ffffff" stroke="#111827" stroke-width="4"/><circle cx="175" cy="168" r="4" fill="#111827"/><circle cx="200" cy="158" r="4" fill="#111827"/><circle cx="225" cy="168" r="4" fill="#111827"/><path d="M180 128 L165 92 M220 128 L235 92" stroke="#111827" stroke-width="5" stroke-linecap="round"/><circle cx="165" cy="88" r="8" fill="#FF6B4A" stroke="#111827" stroke-width="4"/><circle cx="235" cy="88" r="8" fill="#FF6B4A" stroke="#111827" stroke-width="4"/><circle cx="145" cy="218" r="8" fill="#FACC15" stroke="#111827" stroke-width="3"/><circle cx="200" cy="222" r="8" fill="#FACC15" stroke="#111827" stroke-width="3"/><circle cx="255" cy="218" r="8" fill="#FACC15" stroke="#111827" stroke-width="3"/></svg>`,
+  },
+  {
+    id: 'taco-party',
+    label: 'Happy Taco',
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300"><rect width="400" height="300" fill="#ffffff"/><path d="M90 195 C90 105 310 105 310 195" fill="#84CC16" stroke="#111827" stroke-width="6"/><circle cx="145" cy="135" r="16" fill="#EF4444" stroke="#111827" stroke-width="4"/><circle cx="255" cy="135" r="16" fill="#EF4444" stroke="#111827" stroke-width="4"/><circle cx="200" cy="122" r="16" fill="#FB923C" stroke="#111827" stroke-width="4"/><path d="M80 200 C80 125 320 125 320 200 Z" fill="#FACC15" stroke="#111827" stroke-width="6" stroke-linejoin="round"/><circle cx="170" cy="168" r="6" fill="#111827"/><circle cx="230" cy="168" r="6" fill="#111827"/><path d="M184 180 Q200 194 216 180" fill="none" stroke="#111827" stroke-width="5" stroke-linecap="round"/></svg>`,
   },
 ];
 
