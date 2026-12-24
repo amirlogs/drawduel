@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host",
-    "build": "tsc -p tsconfig.json && vite build",
+    "build": "npm --workspace @drawduel/shared run build && tsc -p tsconfig.json && vite build",
     "preview": "vite preview --host",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run"

@@ -28,7 +28,7 @@ export function parseCookies(cookieHeader: string | undefined): Record<string, s
 export function getSessionCookieOptions(expiresAt?: Date): CookieOptions {
   return {
     httpOnly: true,
-    sameSite: 'lax',
+    sameSite: env.cookieSecure ? 'none' : 'lax',
     secure: env.cookieSecure,
     path: '/',
     ...(expiresAt ? { expires: expiresAt } : {}),
@@ -38,7 +38,7 @@ export function getSessionCookieOptions(expiresAt?: Date): CookieOptions {
 export function getCsrfCookieOptions(): CookieOptions {
   return {
     httpOnly: false,
-    sameSite: 'lax',
+    sameSite: env.cookieSecure ? 'none' : 'lax',
     secure: env.cookieSecure,
     path: '/',
   };

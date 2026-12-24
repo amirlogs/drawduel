@@ -1,9 +1,12 @@
 import { Redis } from 'ioredis';
 import { env } from '../config/env.js';
 
+const useTls = env.REDIS_URL.startsWith('rediss://');
+
 export const redis = new Redis(env.REDIS_URL, {
   lazyConnect: true,
   maxRetriesPerRequest: 1,
+  ...(useTls ? { tls: {} } : {}),
   retryStrategy(times) {
     if (times > 3) {
       return null;
